@@ -1,5 +1,5 @@
-import config from '../../config.js'
-import te from '../../src/lib/ourin-error.js'
+"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
+var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
 
 const pluginConfig = {
     name: 'cekidch',
@@ -26,69 +26,70 @@ function formatDate(timestamp) {
 
 function formatSubs(count) {
     if (!count || count === 0) return '0'
-    if (count >= 1_000_000) return (count / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M'
-    if (count >= 1_000) return (count / 1_000).toFixed(1).replace(/\.0$/, '') + 'K'
+    if (count >= 1000000) return (count / 1000000).toFixed(1).replace(/\.0$/, '') + 'M'
+    if (count >= 1000) return (count / 1000).toFixed(1).replace(/\.0$/, '') + 'K'
     return String(count)
 }
 
 async function handler(m, { sock }) {
-    const text = m.text?.trim()
+    const text = _optionalChain([m, 'access', _ => _.text, 'optionalAccess', _2 => _2.trim, 'call', _3 => _3()])
 
     if (!text) {
         return m.reply(
-            `── .✦ 𝗖𝗘𝗞 𝗜𝗗 𝗖𝗛𝗔𝗡𝗡𝗘𝗟 ✦. ── 𝜗ৎ\n\n` +
-            `> Masukkan link channel WhatsApp\n\n` +
-            `> \`${m.prefix}cekidch https://whatsapp.com/channel/xxxxx\``
+            `ℹ️ *INFORMASI PENGGUNAAN*\n\n` +
+            `Silakan masukkan link channel WhatsApp yang ingin Anda cek informasinya secara detail.\n\n` +
+            `*CONTOH PENGGUNAAN:*\n` +
+            `• \`${m.prefix}cekidch https://whatsapp.com/channel/xxxxx\``
         )
     }
 
     if (!text.includes('https://whatsapp.com/channel/')) {
-        return m.reply(`── .✦ ──\n\n> Link channel tidak valid .☘︎ ݁˖`)
+        return m.reply(`❌ *LINK TIDAK VALID*\n\nPastikan link yang Anda masukkan adalah link channel WhatsApp yang sah dan benar.`)
     }
 
     m.react('🕕')
 
     try {
         const metadata = await sock.cekIDSaluran(text)
- 
-        if (!metadata?.id) {
-            m.react('✘')
-            return m.reply(`── .✦ ──\n\n> Channel tidak ditemukan .☘︎ ݁˖`)
+
+        if (!_optionalChain([metadata, 'optionalAccess', _4 => _4.id])) {
+            m.react('❌')
+            return m.reply(`❌ *CHANNEL TIDAK DITEMUKAN*\n\nMaaf, sistem tidak dapat menemukan informasi dari channel tersebut. Mungkin link sudah kedaluwarsa atau channel telah dihapus.`)
         }
 
         const chName = metadata.name || 'Unknown'
         const chId = metadata.id
-        const chSubs = metadata.subscribers ?? metadata.subscribers_count ?? 0
+        const chSubs = _nullishCoalesce(_nullishCoalesce(metadata.subscribers, () => ( metadata.subscribers_count)), () => ( 0))
         const chDesc = metadata.description || '—'
         const chVerified = metadata.verification === 'VERIFIED' ? '✓ Verified' : 'Unverified'
         const chCreated = formatDate(metadata.creation_time)
-        const chPicUrl = metadata.preview === "https://mmg.whatsapp.net" ? "https://athars.space/uploads/de11c461.jpg" : metadata.preview
+        const chPicUrl = metadata.preview === "https://mmg.whatsapp.net" ? "https://files.catbox.moe/lp9tpd.jpg" : metadata.preview
 
         const descPreview = chDesc.length > 120 ? chDesc.slice(0, 120) + '...' : chDesc
 
         const infoText =
-            `── .✦ 𝗖𝗛𝗔𝗡𝗡𝗘𝗟 𝗜𝗡𝗙𝗢 ✦. ──\n\n` +
-            `╭─〔 *${chName}* 〕───⬣\n` +
-            `│  ✦ ɴᴀᴍᴀ       : *${chName}*\n` +
-            `│  ✦ ɪᴅ            : \`${chId}\`\n` +
-            `│  ✦ sᴜʙsᴄʀɪʙᴇʀ : *${formatSubs(chSubs)}*\n` +
-            `│  ✦ sᴛᴀᴛᴜs     : *${chVerified}*\n` +
-            `│  ✦ ᴅɪʙᴜᴀᴛ      : *${chCreated}*\n` +
-            `│  ✦ ᴅᴇsᴋʀɪᴘsɪ  : ${descPreview}\n` +
-            `╰──────────────⬣`
+            `Berikut adalah detail informasi lengkap mengenai channel yang Anda cari:\n\n` +
+            `*RINCIAN CHANNEL:*\n` +
+            `• Nama: *${chName}*\n` +
+            `• ID Channel: \`${chId}\`\n` +
+            `• Subscriber: *${formatSubs(chSubs)}*\n` +
+            `• Status: *${chVerified}*\n` +
+            `• Dibuat Pada: *${chCreated}*\n\n` +
+            `*DESKRIPSI:*\n` +
+            `${descPreview}`
 
         const buttons = [
             {
                 name: 'cta_copy',
                 buttonParamsJson: JSON.stringify({
-                    display_text: '✦ Copy ID Channel',
+                    display_text: '📋 Ambil ID Saluran nya',
                     copy_code: chId
                 })
             },
             {
                 name: 'cta_url',
                 buttonParamsJson: JSON.stringify({
-                    display_text: '✦ Buka Channel',
+                    display_text: '🔗 Buka Channel nya',
                     url: text
                 })
             }
@@ -96,16 +97,20 @@ async function handler(m, { sock }) {
 
         await sock.sendButton(m.chat, chPicUrl, infoText, m, {
             buttons: buttons,
-            footer: `© ${config.bot?.name || 'Ourin-AI'}`,
+            footer: `© ${_optionalChain([_configjs2.default, 'access', _5 => _5.bot, 'optionalAccess', _6 => _6.name]) || 'Ourin-AI'}`,
         })
 
         m.react('✅')
 
     } catch (error) {
         console.error('[CekIdCh] Error:', error.message)
-        m.react('☢')
-        m.reply(te(m.prefix, m.command, m.pushName))
+        m.react('❌')
+        m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName))
     }
 }
 
-export { pluginConfig as config, handler }
+exports.config = pluginConfig; exports.handler = handler;
+if (exports.default && typeof exports.default === 'object') {
+  module.exports = exports.default;
+  module.exports.default = exports.default;
+}

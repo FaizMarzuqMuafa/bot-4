@@ -1,7 +1,7 @@
-import fs from "fs";
-import path from "path";
-import { hotReloadPlugin } from "../../src/lib/ourin-plugins.js";
-import te from "../../src/lib/ourin-error.js";
+"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
+var _path = require('path'); var _path2 = _interopRequireDefault(_path);
+var _ourinpluginsjs = require('../../src/lib/ourin-plugins.js');
+var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
 
 const pluginConfig = {
   name: "addplugin",
@@ -33,11 +33,11 @@ async function handler(m, { sock }) {
 
   if (!quoted) {
     return m.reply(
-      `📦 *ADD PLUGIN*\n\n` +
-        `Reply code plugin dengan caption:\n` +
-        `\`${m.prefix}addplugin\` - Auto detect\n` +
-        `\`${m.prefix}addplugin namafile\` - Custom nama\n` +
-        `\`${m.prefix}addplugin namafile folder\` - Custom nama + folder`,
+      `Halo *${m.pushName}*, sepertinya kamu belum mereply kode pluginnya.\n\n` +
+      `Silakan reply kode plugin yang ingin ditambahkan dengan perintah:\n` +
+      `- .addplugin (untuk deteksi otomatis)\n` +
+      `- .addplugin <nama file> (untuk nama kustom)\n` +
+      `- .addplugin <nama file> <folder> (untuk nama dan folder kustom)`
     );
   }
 
@@ -45,24 +45,24 @@ async function handler(m, { sock }) {
 
   if (
     quoted.mimetype === "application/javascript" ||
-    quoted.filename?.endsWith(".js")
+    _optionalChain([quoted, 'access', _ => _.filename, 'optionalAccess', _2 => _2.endsWith, 'call', _3 => _3(".js")])
   ) {
     try {
       code = (await quoted.download()).toString();
     } catch (e) {
-      return m.reply(`❌ *GAGAL*\n\nGagal download file`);
+      return m.reply(`Maaf *${m.pushName}*, proses gagal karena file tidak dapat diunduh.`);
     }
   }
 
   if (!code || code.length < 50) {
-    return m.reply(`❌ *GAGAL*\n\nCode terlalu pendek atau tidak valid`);
+    return m.reply(`Maaf *${m.pushName}*, proses gagal karena kode terlalu pendek atau tidak valid.`);
   }
 
   const hasExport = code.includes("module.exports") || code.includes("export ");
   const hasConfig = code.includes("pluginConfig") || code.includes("config");
   if (!hasExport || !hasConfig) {
     return m.reply(
-      `❌ *GAGAL*\n\nCode bukan format plugin yang valid\nHarus ada export dan config`,
+      `Maaf *${m.pushName}*, proses gagal karena kode bukan format plugin yang valid. Pastikan ada export dan config di dalamnya.`
     );
   }
 
@@ -74,7 +74,7 @@ async function handler(m, { sock }) {
 
   if (!fileName) {
     return m.reply(
-      `❌ *GAGAL*\n\nTidak bisa mendeteksi nama plugin\nGunakan \`${m.prefix}addplugin <namafile>\``,
+      `Maaf *${m.pushName}*, aku tidak bisa mendeteksi nama pluginnya. Silakan gunakan perintah dengan format .addplugin <nama file>.`
     );
   }
 
@@ -84,51 +84,54 @@ async function handler(m, { sock }) {
   folderName = folderName.toLowerCase().replace(/[^a-z0-9\-_]/g, "");
 
   if (!fileName) {
-    return m.reply(`❌ *GAGAL*\n\nNama file tidak valid`);
+    return m.reply(`Maaf *${m.pushName}*, proses gagal karena nama file tidak valid.`);
   }
 
   await m.react("🕕");
 
   try {
-    const pluginsDir = path.join(process.cwd(), "plugins");
-    const folderPath = path.join(pluginsDir, folderName);
-    const filePath = path.join(folderPath, `${fileName}.js`);
+    const pluginsDir = _path2.default.join(process.cwd(), "plugins");
+    const folderPath = _path2.default.join(pluginsDir, folderName);
+    const filePath = _path2.default.join(folderPath, `${fileName}.js`);
 
-    if (!fs.existsSync(folderPath)) {
-      fs.mkdirSync(folderPath, { recursive: true });
+    if (!_fs2.default.existsSync(folderPath)) {
+      _fs2.default.mkdirSync(folderPath, { recursive: true });
     }
 
-    if (fs.existsSync(filePath)) {
+    if (_fs2.default.existsSync(filePath)) {
       await m.react("❌");
       return m.reply(
-        `❌ *GAGAL*\n\n` +
-          `File \`${fileName}.js\` sudah ada di folder \`${folderName}\`\n\n` +
-          `💡 Gunakan \`${m.prefix}ganticode ${fileName} ${folderName}\` untuk mengganti code yang sudah ada`,
+        `Maaf *${m.pushName}*, file ${fileName}.js sudah ada di folder ${folderName}.\n\n` +
+        `💡 Tips: Gunakan perintah .ganticode ${fileName} ${folderName} jika kamu ingin mengganti kode plugin yang sudah ada.`
       );
     }
 
-    fs.writeFileSync(filePath, code);
+    _fs2.default.writeFileSync(filePath, code);
 
     let reloadResult = { success: false };
     try {
-      reloadResult = (await hotReloadPlugin(filePath)) || { success: true };
-    } catch {}
+      reloadResult = (await _ourinpluginsjs.hotReloadPlugin.call(void 0, filePath)) || { success: true };
+    } catch (e2) {}
 
     await m.react("✅");
-    return m.reply(
-      `✅ *PLUGIN DITAMBAH*\n\n` +
-        `╭─〔 *DETAIL* 〕───⬣\n` +
-        `│ File: \`${fileName}.js\`\n` +
-        `│ Folder: \`${folderName}\`\n` +
-        `│ Size: \`${code.length} bytes\`\n` +
-        `│ Hot Reload: ${reloadResult.success ? "✅ Sukses" : "⚠️ Pending"}\n` +
-        `╰───────⬣\n\n` +
-        `Plugin sudah aktif dan siap digunakan!`,
-    );
+    let replyText =
+      `Proses selesai! Plugin berhasil ditambahkan ke dalam sistem.\n\n` +
+      `- File: ${fileName}.js\n` +
+      `- Folder: ${folderName}\n` +
+      `- Ukuran: ${code.length} bytes\n` +
+      `- Status Reload: ${reloadResult.success ? "Berhasil" : "Pending"}\n\n` +
+      `Plugin sudah aktif dan siap digunakan, silakan dicoba ya!`;
+
+    return m.reply(replyText);
   } catch (error) {
     await m.react("☢");
-    await m.reply(te(m.prefix, m.command, m.pushName));
+    await m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
   }
 }
 
-export { pluginConfig as config, handler };
+exports.config = pluginConfig; exports.handler = handler;
+
+if (exports.default && typeof exports.default === 'object') {
+  module.exports = exports.default;
+  module.exports.default = exports.default;
+}

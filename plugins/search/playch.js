@@ -1,16 +1,14 @@
+"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _crypto = require('crypto'); var _crypto2 = _interopRequireDefault(_crypto);
+var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
+var _ytsearch = require('yt-search'); var _ytsearch2 = _interopRequireDefault(_ytsearch);
+var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
+var _path = require('path'); var _path2 = _interopRequireDefault(_path);
+var _child_process = require('child_process');
+var _util = require('util');
+var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
+var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
 
-import crypto from "crypto";
-import axios from "axios";
-import fs from "fs";
-import path from "path";
-import { exec } from "child_process";
-import { promisify } from "util";
-import yts from "yt-search";
-import config from "../../config.js";
-import te from "../../src/lib/ourin-error.js";
-import { saluranCtx } from "../../src/lib/ourin-context.js";
-import ytdl, { fallbackToMp3Buffer } from "../../src/scraper/ytdl.js";
-const run = promisify(exec);
+const run = _util.promisify.call(void 0, _child_process.exec);
 const pluginConfig = {
   name: "playch",
   alias: ["pch", "playsaluran"],
@@ -22,10 +20,12 @@ const pluginConfig = {
   energi: 1,
   isEnabled: true,
 };
+
 function pickVideo(search) {
-  const v = search?.videos || [];
+  const v = _optionalChain([search, 'optionalAccess', _ => _.videos]) || [];
   return v.find((x) => x.seconds && x.seconds < 900) || v[0] || null;
 }
+
 function formatViews(n) {
   if (!n) return "0";
   if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
@@ -33,47 +33,23 @@ function formatViews(n) {
   return n.toString();
 }
 
-async function getPlayChAudioDownload(url) {
-  try {
-    const apiUrl = `https://api.cuki.biz.id/api/downloader/ytmp3?apikey=${config.APIkey.cuki}&url=${encodeURIComponent(url)}&quality=128`;
-    const res = await axios.get(apiUrl, { timeout: 30000 });
-    const data = res.data;
-
-    if (data.success && data.data?.audio?.download?.downloadUrl) {
-      return { 
-        download: data.data.audio.download.downloadUrl, 
-        title: data.data.metadata?.title || "Audio"
-      };
-    }
-  } catch (err) {
-    console.error("[PlayCh API error]", err.message);
-  }
-
-  const fallback = await ytdl(url, "mp3");
-  if (fallback?.status && fallback?.dl) {
-    return { download: fallback.dl, title: fallback.title, isFallback: true };
-  }
-
-  throw new Error(fallback?.mess || "Gagal mendapatkan audio saluran URL");
-}
-
 async function toOggOpus(mp3Buf) {
-  const tmp = path.join(process.cwd(), "temp");
-  if (!fs.existsSync(tmp)) fs.mkdirSync(tmp, { recursive: true });
-  const id = crypto.randomBytes(6).toString("hex");
-  const inp = path.join(tmp, `in_${id}.mp3`);
-  const out = path.join(tmp, `out_${id}.ogg`);
-  fs.writeFileSync(inp, mp3Buf);
+  const tmp = _path2.default.join(process.cwd(), "temp");
+  if (!_fs2.default.existsSync(tmp)) _fs2.default.mkdirSync(tmp, { recursive: true });
+  const id = _crypto2.default.randomBytes(6).toString("hex");
+  const inp = _path2.default.join(tmp, `in_${id}.mp3`);
+  const out = _path2.default.join(tmp, `out_${id}.ogg`);
+  _fs2.default.writeFileSync(inp, mp3Buf);
   await run(
     `ffmpeg -y -i "${inp}" -vn -map_metadata -1 -ac 1 -ar 48000 -c:a libopus -b:a 96k -vbr on -application audio -f ogg "${out}"`,
   );
-  const buf = fs.readFileSync(out);
+  const buf = _fs2.default.readFileSync(out);
   try {
-    fs.unlinkSync(inp);
-  } catch { }
+    _fs2.default.unlinkSync(inp);
+  } catch (e2) { }
   try {
-    fs.unlinkSync(out);
-  } catch { }
+    _fs2.default.unlinkSync(out);
+  } catch (e3) { }
   return buf;
 }
 
@@ -91,10 +67,11 @@ function generateWaveform(audioBuf, samples = 64) {
   }
   return waveform;
 }
+
 async function handler(m, { sock }) {
-  const raw = m.text?.trim() || "";
-  let chId = config?.saluran?.id;
-  let chName = config?.saluran?.name || config?.bot?.name || "Ourin-AI";
+  const raw = _optionalChain([m, 'access', _2 => _2.text, 'optionalAccess', _3 => _3.trim, 'call', _4 => _4()]) || "";
+  let chId = _optionalChain([_configjs2.default, 'optionalAccess', _5 => _5.saluran, 'optionalAccess', _6 => _6.id]);
+  let chName = _optionalChain([_configjs2.default, 'optionalAccess', _7 => _7.saluran, 'optionalAccess', _8 => _8.name]) || _optionalChain([_configjs2.default, 'optionalAccess', _9 => _9.bot, 'optionalAccess', _10 => _10.name]) || "Ourin-AI";
   let q = raw;
 
   const idchMatch = raw.match(/--idch\s+(\S+)/);
@@ -115,11 +92,17 @@ async function handler(m, { sock }) {
 
   m.react("🔎");
   try {
-    const { videos } = await yts(q);
+    const { videos } = await _ytsearch2.default.call(void 0, q);
     const video = pickVideo({ videos });
     if (!video) return m.reply(`❌ Video tidak ditemukan`);
 
-    const ytChannel = video.author?.name || video.author?.username || "Unknown";
+    const ytChannel = _optionalChain([video, 'access', _11 => _11.author, 'optionalAccess', _12 => _12.name]) || _optionalChain([video, 'access', _13 => _13.author, 'optionalAccess', _14 => _14.username]) || "Unknown";
+    
+    const res = await _axios2.default.get(`https://api.azbry.com/api/download/ytmp3?url=${encodeURIComponent(video.url)}`, { timeout: 60000 });
+    const data = res.data;
+    if (!data.status || !data.result || !data.result.download) {
+       throw new Error("Gagal mengambil audio dari API");
+    }
 
     let info = `🎵 *NOW PLAYING (SALURAN)*\n\n`;
     info += `📌 *Judul:* ${video.title}\n\n`;
@@ -139,19 +122,11 @@ async function handler(m, { sock }) {
 
     await sock.sendMedia(m.chat, video.thumbnail, info, m, { type: "image" });
 
-    const audio = await getPlayChAudioDownload(video.url);
-
     m.react("🎵");
-    const mp3Buf = audio.isFallback
-      ? await fallbackToMp3Buffer(audio.download)
-      : Buffer.from(
-        (
-          await axios.get(audio.download, {
-            responseType: "arraybuffer",
-            timeout: 60000,
-          })
-        ).data,
-      );
+
+    const audioRes = await _axios2.default.get(data.result.download, { responseType: "arraybuffer", timeout: 60000 });
+    const mp3Buf = Buffer.from(audioRes.data);
+
     if (mp3Buf.length < 50000) throw new Error("Audio terlalu kecil");
     const opusBuf = await toOggOpus(mp3Buf);
     if (opusBuf.length < 10000) throw new Error("Konversi opus gagal");
@@ -169,7 +144,12 @@ async function handler(m, { sock }) {
   } catch (e) {
     console.error("[PlayCh]", e);
     m.react("☢");
-    m.reply(te(m.prefix, m.command, m.pushName));
+    m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
   }
 }
-export { pluginConfig as config, handler };
+exports.config = pluginConfig; exports.handler = handler;
+
+if (exports.default && typeof exports.default === 'object') {
+  module.exports = exports.default;
+  module.exports.default = exports.default;
+}

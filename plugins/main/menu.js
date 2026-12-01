@@ -1,29 +1,29 @@
-import { getCaseCount, getCasesByCategory } from "../../case/ourin.js";
-import {
-  prepareWAMessageMedia,
-  generateWAMessageFromContent,
-  proto,
-} from "ourin";
-import { createCanvas, loadImage, GlobalFonts } from "@napi-rs/canvas";
-import _sharp from "sharp";
-import config from "../../config.js";
-import {
-  formatUptime,
-  getTimeGreeting,
-} from "../../src/lib/ourin-formatter.js";
-import {
-  getCommandsByCategory,
-  getCategories,
-} from "../../src/lib/ourin-plugins.js";
-import { getDatabase } from "../../src/lib/ourin-database.js";
-import fs from "fs";
-import path from "path";
+"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj; } else { var newObj = {}; if (obj != null) { for (var key in obj) { if (Object.prototype.hasOwnProperty.call(obj, key)) { newObj[key] = obj[key]; } } } newObj.default = obj; return newObj; } } function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourinjs = require('../../case/ourin.js');
+
+
+
+
+var _ourin = require('ourin');
+var _canvas = require('@napi-rs/canvas');
+var _sharp2 = require('sharp'); var _sharp3 = _interopRequireDefault(_sharp2);
+var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
+
+
+
+var _ourinformatterjs = require('../../src/lib/ourin-formatter.js');
+
+
+
+var _ourinpluginsjs = require('../../src/lib/ourin-plugins.js');
+var _ourindatabasejs = require('../../src/lib/ourin-database.js');
+var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
+var _path = require('path'); var _path2 = _interopRequireDefault(_path);
 
 function getSharp() {
-  return _sharp;
+  return _sharp3.default;
 }
-import axios from "axios";
-import sharp from "sharp";
+var _axios = require('axios'); var _axios2 = _interopRequireDefault(_axios);
+
 const pluginConfig = {
   name: "menu",
   alias: ["help", "bantuan", "commands", "m"],
@@ -148,8 +148,8 @@ const toMonoUpperBold = (text) => {
     .join("");
 };
 function getSortedCategories(m, botMode) {
-  const categories = getCategories();
-  const commandsByCategory = getCommandsByCategory();
+  const categories = _ourinpluginsjs.getCategories.call(void 0, );
+  const commandsByCategory = _ourinpluginsjs.getCommandsByCategory.call(void 0, );
   const categoryOrder = [
     "owner",
     "main",
@@ -213,11 +213,11 @@ function getSortedCategories(m, botMode) {
   return { sorted: result, totalCmds, commandsByCategory };
 }
 async function formatTime(date) {
-  const timeHelper = await import("../../src/lib/ourin-time.js");
+  const timeHelper = await Promise.resolve().then(() => _interopRequireWildcard(require("../../src/lib/ourin-time.js")));
   return timeHelper.formatTime("HH:mm");
 }
 async function formatDateShort(date) {
-  const timeHelper = await import("../../src/lib/ourin-time.js");
+  const timeHelper = await Promise.resolve().then(() => _interopRequireWildcard(require("../../src/lib/ourin-time.js")));
   return timeHelper.formatFull("dddd, DD MMMM YYYY");
 }
 async function buildMenuText(
@@ -228,19 +228,19 @@ async function buildMenuText(
   botMode = "md",
   useBracketBoxStyle = false,
 ) {
-  const prefix = botConfig.command?.prefix || ".";
-  const user = db.getUser(m.sender);
-  const timeHelper = await import("../../src/lib/ourin-time.js");
+  const prefix = _optionalChain([botConfig, 'access', _ => _.command, 'optionalAccess', _2 => _2.prefix]) || ".";
+  const user = (db && db.getUser ? db.getUser(m.sender) : null) || {};
+  const timeHelper = await Promise.resolve().then(() => _interopRequireWildcard(require("../../src/lib/ourin-time.js")));
   const timeStr = timeHelper.formatTime("HH:mm");
   const dateStr = timeHelper.formatFull("dddd, DD MMMM YYYY");
-  const categories = getCategories();
-  const commandsByCategory = getCommandsByCategory();
+  const categories = _ourinpluginsjs.getCategories.call(void 0, );
+  const commandsByCategory = _ourinpluginsjs.getCommandsByCategory.call(void 0, );
   let totalCommands = 0;
   for (const category of categories) {
     totalCommands += (commandsByCategory[category] || []).length;
   }
-  const totalCases = getCaseCount();
-  const casesByCategory = getCasesByCategory();
+  const totalCases = _ourinjs.getCaseCount.call(void 0, );
+  const casesByCategory = _ourinjs.getCasesByCategory.call(void 0, );
   const totalFeatures = totalCommands + totalCases;
   let userRole = "User",
     roleEmoji = "👤";
@@ -251,18 +251,17 @@ async function buildMenuText(
     userRole = "Premium";
     roleEmoji = "💎";
   }
-  const greeting = getTimeGreeting();
-  const uptimeFormatted = formatUptime(uptime);
-  const totalUsers = db.getUserCount();
+  const greeting = _ourinformatterjs.getTimeGreeting.call(void 0, );
+  const uptimeFormatted = _ourinformatterjs.formatUptime.call(void 0, uptime);
+  const totalUsers = (db && db.getUserCount ? db.getUserCount() : 0);
   let txt = `${greeting}\n\n`;
   txt += `      ${m.pushName || "User"}\n\n`;
   txt += `Halo Kawan 🌱\n`;
-  txt += `Perkenalkan aku ${botConfig.bot?.name || "Denia Al"}, buatan ${botConfig.bot?.developer || "Alesha"} Saya siap membantu\n`;
+  txt += `Perkenalkan aku ${_optionalChain([botConfig, 'access', _3 => _3.bot, 'optionalAccess', _4 => _4.name]) || "Denia Al"}, buatan ${_optionalChain([botConfig, 'access', _5 => _5.bot, 'optionalAccess', _6 => _6.developer]) || "Alesha"} Saya siap membantu\n`;
   txt += `kebutuhanmu, mulai dari download\n`;
   txt += `video, main game, tanya jawab, nyari\n`;
   txt += `info/sesuatu, bikin sticker, dan lain-lain.\n\n`;
-  txt += `NEED PANEL? :\n`;
-  txt += `https://fallxd-store-alpha.vercel.app\n\n`;
+
   txt += `    ᯓ INFO USER\n`;
   txt += `╭   • Nama : ${m.pushName || "User"}\n`;
   txt += `┆   • Status : ${userRole}\n`;
@@ -272,10 +271,10 @@ async function buildMenuText(
   txt += `╰➤------------------------------\n`;
 
   txt += `    ᯓ INFO BOT\n`;
-  txt += `╭  • Name : ${botConfig.bot?.name || "Ourin-AI"}\n`;
-  txt += `┆  • Author : ${botConfig.bot?.developer || "Owner"}\n`;
-  txt += `┆  • Versi : ${botConfig.bot?.version || "1.2.0"}\n`;
-  txt += `┆  • Type script : OURIN x ${botConfig.bot?.developer || "Owner"}\n`;
+  txt += `╭  • Name : ${_optionalChain([botConfig, 'access', _7 => _7.bot, 'optionalAccess', _8 => _8.name]) || "Ourin-AI"}\n`;
+  txt += `┆  • Author : ${_optionalChain([botConfig, 'access', _9 => _9.bot, 'optionalAccess', _10 => _10.developer]) || "Owner"}\n`;
+  txt += `┆  • Versi : ${_optionalChain([botConfig, 'access', _11 => _11.bot, 'optionalAccess', _12 => _12.version]) || "1.2.0"}\n`;
+  txt += `┆  • Type script : OURIN x ${_optionalChain([botConfig, 'access', _13 => _13.bot, 'optionalAccess', _14 => _14.developer]) || "Owner"}\n`;
   txt += `┆  • Uptime : ${uptimeFormatted}\n`;
   txt += `╰➤------------------------------\n`;
   const categoryOrder = [
@@ -323,7 +322,7 @@ async function buildMenuText(
     pushkontak: null,
   };
   try {
-    const botmodePlugin = await import("../group/botmode.js");
+    const botmodePlugin = await Promise.resolve().then(() => _interopRequireWildcard(require("../group/botmode.js")));
     if (botmodePlugin && botmodePlugin.MODES) {
       const modes = botmodePlugin.MODES;
       modeAllowedMap = {};
@@ -379,16 +378,16 @@ function getContextInfo(
   thumbBuffer,
   renderLargerThumbnail = false,
 ) {
-  const saluranId = botConfig.saluran?.id || "120363186130999681@newsletter";
+  const saluranId = _optionalChain([botConfig, 'access', _15 => _15.saluran, 'optionalAccess', _16 => _16.id]) || "120363400911374213@newsletter";
   const saluranName =
-    botConfig.saluran?.name || botConfig.bot?.name || "Ourin-AI";
-  const saluranLink = botConfig.saluran?.link || "";
+    _optionalChain([botConfig, 'access', _17 => _17.saluran, 'optionalAccess', _18 => _18.name]) || _optionalChain([botConfig, 'access', _19 => _19.bot, 'optionalAccess', _20 => _20.name]) || "Ourin-AI";
+  const saluranLink = _optionalChain([botConfig, 'access', _21 => _21.saluran, 'optionalAccess', _22 => _22.link]) || "";
   const ctx = {
     mentionedJid: [m.sender],
     forwardingScore: 9,
     isForwarded: true,
     externalAdReply: {
-      title: botConfig.bot?.name || "Ourin-AI",
+      title: _optionalChain([botConfig, 'access', _23 => _23.bot, 'optionalAccess', _24 => _24.name]) || "Ourin-AI",
       body: `BOT WHATSAPP MULTI DEVICE`,
       sourceUrl: saluranLink,
       previewType: "VIDEO",
@@ -422,7 +421,7 @@ function getVerifiedQuoted(botConfig, m) {
     },
     message: {
       contactMessage: {
-        displayName: `🪸 ${botConfig.bot?.name}`,
+        displayName: `🪸 ${_optionalChain([botConfig, 'access', _25 => _25.bot, 'optionalAccess', _26 => _26.name])}`,
         vcard: `BEGIN:VCARD\nVERSION:3.0\nN:XL;ttname,;;;\nFN:ttname\nitem1.TEL;waid=13135550002:+1 (313) 555-0002\nitem1.X-ABLabel:Ponsel\nEND:VCARD`,
         sendEphemeral: true,
       },
@@ -431,14 +430,15 @@ function getVerifiedQuoted(botConfig, m) {
 }
 
 async function handler(m, { sock, config: botConfig, db, uptime }) {
-  const savedVariant = db.setting("menuVariant");
-  const menuVariant = savedVariant || botConfig.ui?.menuVariant || 2;
-  const groupData = m.isGroup ? db.getGroup(m.chat) || {} : {};
+  const database = db || _ourindatabasejs.getDatabase.call(void 0, );
+  const savedVariant = database ? database.setting("menuVariant") : null;
+  const menuVariant = savedVariant || _optionalChain([botConfig, 'access', _27 => _27.ui, 'optionalAccess', _28 => _28.menuVariant]) || 1;
+  const groupData = m.isGroup && database ? database.getGroup(m.chat) || {} : {};
   const botMode = groupData.botMode || "md";
   const text = await buildMenuText(
     m,
     botConfig,
-    db,
+    database,
     uptime,
     botMode,
     menuVariant === 9,
@@ -449,120 +449,295 @@ async function handler(m, { sock, config: botConfig, db, uptime }) {
   let videoBuffer = null;
 
   try {
-    imageBuffer = fs.readFileSync(botConfig.assets["ourin"])
-    thumbBuffer = fs.readFileSync(botConfig.assets["ourin2"])
+    imageBuffer = _fs2.default.readFileSync(botConfig.assets["ourin"])
+    thumbBuffer = _fs2.default.readFileSync(botConfig.assets["ourin2"])
   } catch (e) {
     console.error("Gagal load assets:", e.message);
   }
-  const prefix = botConfig.command?.prefix || ".";
-  const saluranId = botConfig.saluran?.id || "120363186130999681@newsletter";
+  const prefix = _optionalChain([botConfig, 'access', _29 => _29.command, 'optionalAccess', _30 => _30.prefix]) || ".";
+  const saluranId = _optionalChain([botConfig, 'access', _31 => _31.saluran, 'optionalAccess', _32 => _32.id]) || "120363400911374213@newsletter";
   const saluranName =
-    botConfig.saluran?.name || botConfig.bot?.name || "Ourin-AI";
+    _optionalChain([botConfig, 'access', _33 => _33.saluran, 'optionalAccess', _34 => _34.name]) || _optionalChain([botConfig, 'access', _35 => _35.bot, 'optionalAccess', _36 => _36.name]) || "Ourin-AI";
   const saluranLink =
-    botConfig.saluran?.link ||
-    "https://whatsapp.com/channel/0029VaBOlsv002TEjlntTE2D";
+    _optionalChain([botConfig, 'access', _37 => _37.saluran, 'optionalAccess', _38 => _38.link]) ||
+    "https://whatsapp.com/channel/0029VbB37bgBfxoAmAlsgE0t";
   const {
     sorted: menuSorted,
     totalCmds,
     commandsByCategory,
   } = getSortedCategories(m, botMode);
-  const greeting = getTimeGreeting();
-  const uptimeFormatted = formatUptime(uptime);
-  const user = await db.getUser(m.sender) || {}
+  const greeting = _ourinformatterjs.getTimeGreeting.call(void 0, );
+  const uptimeFormatted = _ourinformatterjs.formatUptime.call(void 0, uptime);
+  const user = (database && database.getUser ? await database.getUser(m.sender) : null) || {};
   try {
     const categories = getSortedCategories(m, botMode);
-    const zann_pengin_rehat = categories.sorted.map(({ cat, cmds, emoji }) => {
-      return {
-        title: `${emoji} ${toMonoUpperBold(cat)}`,
-        description: `Command ini memiliki  (${cmds.length}) Perintah`,
-        id: `${m.prefix}menucat ${cat}`,
-      };
+    const availableCats = new Set(categories.sorted.map(({ cat }) => cat.toLowerCase()));
+    const categoryMeta = [
+      { key: "owner", label: "Owner Menu", emoji: "👑", type: "category" },
+      { key: "main", label: "Main Menu", emoji: "🏠", type: "command", command: "menu" },
+      { key: "utility", label: "Utility", emoji: "🔧", type: "category" },
+      { key: "tools", label: "Tools", emoji: "🛠️", type: "category" },
+      { key: "fun", label: "Fun", emoji: "🎮", type: "category" },
+      { key: "game", label: "Game", emoji: "🎯", type: "category" },
+      { key: "newgame", label: "New Game", emoji: "🆕", type: "command", command: "gamenew" },
+      { key: "download", label: "Download", emoji: "📥", type: "category" },
+      { key: "search", label: "Search", emoji: "🔍", type: "category" },
+      { key: "sticker", label: "Sticker", emoji: "🖼️", type: "category" },
+      { key: "media", label: "Media", emoji: "🎬", type: "category" },
+      { key: "ai", label: "AI", emoji: "🤖", type: "category" },
+      { key: "group", label: "Group", emoji: "👥", type: "category" },
+      { key: "religi", label: "Religi", emoji: "☪️", type: "category" },
+      { key: "info", label: "Info Bot", emoji: "ℹ️", type: "category" },
+      { key: "cek", label: "Cek", emoji: "📋", type: "category" },
+      { key: "user", label: "User", emoji: "👤", type: "category" },
+      { key: "canvas", label: "Canvas", emoji: "🎨", type: "category" },
+      { key: "random", label: "Random", emoji: "🎲", type: "category" },
+      { key: "ephoto", label: "Ephoto", emoji: "✨", type: "category" },
+      { key: "jpm", label: "JPM", emoji: "📢", type: "category" },
+      { key: "asupan", label: "Asupan", emoji: "🍑", type: "category" },
+      { key: "maker", label: "Maker", emoji: "🧰", type: "category" },
+      { key: "clan", label: "Clan", emoji: "⚔️", type: "category" },
+      { key: "convert", label: "Convert Song", emoji: "🔄", type: "category" },
+      { key: "download", label: "Downloader", emoji: "⬇️", type: "category" },
+      { key: "info", label: "Berita", emoji: "📰", type: "category" },
+      { key: "islamic", label: "Islamic", emoji: "🕌", type: "category" },
+      { key: "rpg", label: "RPG", emoji: "🗡️", type: "category" },
+      { key: "nsfw", label: "NSFW", emoji: "🔞", type: "category" },
+      { key: "linode", label: "Linode", emoji: "☁️", type: "category" },
+      { key: "primbon", label: "Primbon", emoji: "🔮", type: "category" },
+      { key: "cecan", label: "Cecan", emoji: "💃", type: "category" },
+      { key: "stalker", label: "Stalker", emoji: "🕵️", type: "category" },
+      { key: "tts", label: "TTS", emoji: "🗣️", type: "category" },
+      { key: "vps", label: "VPS", emoji: "🌊", type: "category" },
+    ];
+    const seenRows = new Set();
+    const zann_pengin_rehat = categoryMeta.flatMap((item) => {
+      if (item.key === "owner" && !m.isOwner) return [];
+      if (item.type === "category" && !availableCats.has(item.key)) return [];
+      const id = item.type === "command" ? `${m.prefix}${item.command}` : `${m.prefix}menucat ${item.key}`;
+      if (seenRows.has(id)) return [];
+      seenRows.add(id);
+      const count = item.type === "category" ? (_optionalChain([categories, 'access', _39 => _39.sorted, 'access', _40 => _40.find, 'call', _41 => _41(x => x.cat.toLowerCase() === item.key), 'optionalAccess', _42 => _42.cmds, 'access', _43 => _43.length]) || 0) : 0;
+      return [{
+        title: `${item.emoji} ${item.label}`,
+        description: count ? `${count} command tersedia` : "Buka menu ini",
+        id,
+      }];
     });
     switch (menuVariant) {
       case 1:
         if (imageBuffer) {
+          const displayName = m.pushName || "Pengguna";
+          const mention = `@${m.sender.split("@")[0]}`;
+          const statusText = _optionalChain([m, 'optionalAccess', _44 => _44.isOwner])
+            ? "𝗕𝘂𝗸𝗮𝗻, 𝘁𝗮𝗽𝗶 𝗢𝘄𝗻𝗲𝗿"
+            : _optionalChain([m, 'optionalAccess', _45 => _45.isPremium])
+              ? "𝗕𝘂𝗸𝗮𝗻, 𝘁𝗮𝗽𝗶 𝗣𝗿𝗲𝗺𝗶𝘂𝗺"
+              : "𝗣𝗲𝗻𝗴𝗴𝘂𝗻𝗮";
+          const userName = toMonoUpperBold(displayName);
+          const botName = _optionalChain([botConfig, 'access', _46 => _46.bot, 'optionalAccess', _47 => _47.name]) || "𝗢𝗨𝗥𝗜𝗡 𝗗𝗘𝗟𝗨𝗫𝗘";
+          const botVersion = _optionalChain([botConfig, 'access', _48 => _48.bot, 'optionalAccess', _49 => _49.version]) || "3.4";
+          const developer = _optionalChain([botConfig, 'access', _50 => _50.bot, 'optionalAccess', _51 => _51.developer]) || "Zann";
+          const userLevel = _optionalChain([user, 'optionalAccess', _52 => _52.level]) || 0;
+          const userExp = _optionalChain([user, 'optionalAccess', _53 => _53.exp]) || 0;
+          const userEnergi = _nullishCoalesce(_optionalChain([user, 'optionalAccess', _54 => _54.energi]), () => ( 0));
+          const userKoin = _nullishCoalesce(_optionalChain([user, 'optionalAccess', _55 => _55.koin]), () => ( 0));
+          const registered = _optionalChain([user, 'optionalAccess', _56 => _56.isRegistered]) ? "𝗦𝘂𝗱𝗮𝗵" : "𝗕𝗲𝗹𝘂𝗺";
+
+          const menuCaption =
+          `✦ ʜᴀɪ ${mention} 👋\n\n` +
+            `ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ\n` +
+            `ᴏᴜʀɪɴ ᴅᴇʟᴜxᴇ.\n\n` +
+            `┌───「 ʙᴏᴛ ɪɴғᴏʀᴍᴀᴛɪᴏɴ 」\n` +
+            `├ ɴᴀᴍᴇ : ᴏᴜʀɪɴ ᴅᴇʟᴜxᴇ\n` +
+            `├ ᴠᴇʀsɪᴏɴ : ${botVersion}\n` +
+            `├ ᴅᴇᴠᴇʟᴏᴘᴇʀ : ${developer}\n` +
+            `└ ʟɪʙʀᴀʀʏ : ourin-baileys\n\n` +
+            `┌───「 ᴜsᴇʀ ɪɴғᴏʀᴍᴀᴛɪᴏɴ 」\n` +
+            `├ ɴᴀᴍᴇ : ${userName}\n` +
+            `├ sᴛᴀᴛᴜs : ${statusText}\n` +
+            `├ ʟᴇᴠᴇʟ : ${userLevel}\n` +
+            `├ ᴇxᴘ : ${userExp}\n` +
+            `├ ᴇɴᴇʀɢʏ : ${userEnergi}\n` +
+            `├ ᴄᴏɪɴs : ${userKoin}\n` +
+            `└ ʀᴇɢɪsᴛᴇʀ : ${registered}\n\n` +
+            `✦ ᴄʜᴏᴏsᴇ ᴀ ᴍᴇɴᴜ ᴄᴀᴛᴇɢᴏʀʏ ʙᴇʟᴏᴡ ᴛᴏ ᴇxᴘʟᴏʀᴇ ᴀᴠᴀɪʟᴀʙʟᴇ ᴄᴏᴍᴍᴀɴᴅs.\n\n` +
+            `┌───「 ᴘᴀɴᴇʟ ʜᴏsᴛɪɴɢ 」\n` +
+            `│ ɴᴇᴇᴅ ᴀ ʟᴇɢᴀʟ & ʀᴇʟɪᴀʙʟᴇ ᴘᴀɴᴇʟ?\n` +
+            `└ store.roselynsound.my.id\n\n` +
+            `© ʀᴇᴍᴀᴋᴇ ʙʏ ғᴀʟʟᴢx`
+
           await sock.sendMessage(m.chat, {
-            image: fs.readFileSync(config.assets["ourin"]),
-            caption: ``,
-            footer: `Hai @${m.pushName} 👋
-            
-🌿 Selamat datang di assistant ${config.bot?.name}
-
-╭┈┈⫹⫺ *INFORMASI BOT* ⫹⫺┈┈╮
-│ ◈ *Nama Bot* : *${config.bot?.name}*
-│ ◈ *Versi* : *${config.bot.version}*  
-│ ◈ *Pengembang* : *${config.bot.developer}*  
-│ ◈ *Pustaka* : \`ourin-baileys\`
-╰┈┈┈┈┈┈┈┈
-
-╭┈┈⫹⫺ *INFORMASI PENGGUNA* ⫹⫺┈┈╮
-│ ◈ *Nama* : *${m.pushName}*
-│ ◈ *Member?* : *${m?.isOwner ? "Bukan, tapi Owner" : m?.isPremium ? "Bukan, tapi Premium" : "Iyapp"}*
-│ ◈ *Level* : *${user.level || 0}*
-│ ◈ *Exp* : *${user.exp || 0}* 
-│ ◈ *Energi* : *${user.energi || 0}*
-│ ◈ *Koin* : *${user.koin || 0}*
-│ ◈ *Register* : *${user.isRegistered ? "Sudah" : "Belum"}*
-│ ◈ *Energi* : *${user.energi || 0}*
-╰┈┈┈┈┈┈┈┈
-
-╭┈┈ NEED PANEL & SEWABOT? 
-│ ◈ https://fallxd-store-alpha.vercel.app
-╰┈┈┈┈┈┈┈┈
-
-Tekan tombol dibawah untuk info lebih lanjut dan untuk memilih kategori
-`,
+            image: _fs2.default.readFileSync(
+              botConfig.assets["ourin-menu-header-blue"] || botConfig.assets["ourin"],
+            ),
+            caption: menuCaption,
+            footer: `𝗢𝗨𝗥𝗜𝗡 𝗗𝗘𝗟𝗨𝗫𝗘 • 𝗩${botVersion}`,
             interactiveButtons: [
               {
                 name: "single_select",
                 buttonParamsJson: JSON.stringify({
-                  title: "🍃 Menu Utama",
+                  title: "🍃 𝗠𝗲𝗻𝘂 𝗨𝘁𝗮𝗺𝗮",
                   sections: [
                     {
-                      title: "Berikut adalah pilihan nya",
-                      rows: zann_pengin_rehat
-                    }
+                      title: "𝗣𝗶𝗹𝗶𝗵 𝗸𝗮𝘁𝗲𝗴𝗼𝗿𝗶",
+                      rows: zann_pengin_rehat,
+                    },
                   ],
-                  icon: "DEFAULT"
-                })
+                  icon: "DEFAULT",
+                }),
               },
               {
                 name: "single_select",
                 buttonParamsJson: JSON.stringify({
-                  title: "Selengkapnya",
+                  title: "✨ 𝗦𝗲𝗹𝗲𝗻𝗴𝗸𝗮𝗽𝗻𝘆𝗮",
                   sections: [
                     {
-                      title: "Berikut adalah pilihan nya",
+                      title: "𝗣𝗶𝗹𝗶𝗵 𝗺𝗲𝗻𝘂",
                       rows: [
                         {
-                          title: "🍔 Lihat semua menu yang ada di bot ini",
-                          description: "Silahkan tap lalu kirim",
-                          id: `${m.prefix}sc`
+                          title: "📚 𝗦𝗲𝗺𝘂𝗮 𝗠𝗲𝗻𝘂",
+                          description: "Lihat seluruh command yang tersedia",
+                          id: `${m.prefix}allmenu`,
                         },
                         {
-                          title: "🥰 Kamu mau samaan kayak bot ini?",
-                          description: "Silahkan tap lalu kirim, nanti bot akan mengirimkan sebuah link download",
-                          id: `${m.prefix}sc`
+                          title: "🆕 𝗡𝗲𝘄 𝗚𝗮𝗺𝗲",
+                          description: "Chess • Dino • MBIM • Plane • TTC",
+                          id: `${m.prefix}gamenew`,
                         },
                         {
-                          title: "🌾 Siapakah owner dari bot ini?",
-                          description: "Tap dan klik kirim untuk melanjutkan",
-                          id: `${m.prefix}owner`
+                          title: "👑 𝗢𝘄𝗻𝗲𝗿",
+                          description: "Informasi owner bot",
+                          id: `${m.prefix}owner`,
                         },
-                      ]
-                    }
+                      ],
+                    },
                   ],
-                  icon: "REVIEW"
-                })
+                  icon: "REVIEW",
+                }),
               },
-            ]
+            ],
           }, {
             quoted: getVerifiedQuoted(botConfig, m),
-          })
+            mentions: [m.sender],
+          });
         } else {
           await m.reply(text);
         }
         break;
+      case 9: {
+        // V9: gambar header + caption native + native WhatsApp list buttons.
+        // Data pengguna selalu berasal dari m.sender agar setiap orang melihat datanya sendiri.
+        const displayName = m.pushName || "Pengguna";
+        const mention = `@${m.sender.split("@")[0]}`;
+        const botName = _optionalChain([botConfig, 'access', _57 => _57.bot, 'optionalAccess', _58 => _58.name]) || "OURIN DELUXE";
+        const botVersion = _optionalChain([botConfig, 'access', _59 => _59.bot, 'optionalAccess', _60 => _60.version]) || "3.4";
+        const developer = _optionalChain([botConfig, 'access', _61 => _61.bot, 'optionalAccess', _62 => _62.developer]) || "Zann";
+        const userLevel = _nullishCoalesce(_optionalChain([user, 'optionalAccess', _63 => _63.level]), () => ( 0));
+        const userExp = _nullishCoalesce(_optionalChain([user, 'optionalAccess', _64 => _64.exp]), () => ( 0));
+        const userEnergi = _nullishCoalesce(_optionalChain([user, 'optionalAccess', _65 => _65.energi]), () => ( 0));
+        const userKoin = _nullishCoalesce(_optionalChain([user, 'optionalAccess', _66 => _66.koin]), () => ( 0));
+        const registered = _optionalChain([user, 'optionalAccess', _67 => _67.isRegistered]) ? "𝗦𝘂𝗱𝗮𝗵" : "𝗕𝗲𝗹𝘂𝗺";
+        const role = m.isOwner ? "𝗕𝘂𝗸𝗮𝗻, 𝘁𝗮𝗽𝗶 𝗢𝘄𝗻𝗲𝗿" : m.isPremium ? "𝗣𝗿𝗲𝗺𝗶𝘂𝗺" : "𝗨𝘀𝗲𝗿";
+
+        const menuCaption =
+`✦ ʜᴀɪ ${mention} 👋\n\n` +
+          `ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ ᴏᴜʀɪɴ ᴅᴇʟᴜxᴇ.\n` +
+          `ʏᴏᴜʀ ᴘᴇʀsᴏɴᴀʟ ᴡʜᴀᴛsᴀᴘᴘ ᴀssɪsᴛᴀɴᴛ.\n\n` +
+          `┌───「 ʙᴏᴛ ɪɴғᴏʀᴍᴀᴛɪᴏɴ 」\n` +
+          `├ ɴᴀᴍᴇ : ${botName}\n` +
+          `├ ᴠᴇʀsɪᴏɴ : ${botVersion}\n` +
+          `├ ᴅᴇᴠᴇʟᴏᴘᴇʀ : ${developer}\n` +
+          `└ ʟɪʙʀᴀʀʏ : ourin-baileys\n\n` +
+          `┌───「 ᴜsᴇʀ ɪɴғᴏʀᴍᴀᴛɪᴏɴ 」\n` +
+          `├ ɴᴀᴍᴇ : ${toMonoUpperBold(displayName)}\n` +
+          `├ sᴛᴀᴛᴜs : ${role}\n` +
+          `├ ʟᴇᴠᴇʟ : ${userLevel}\n` +
+          `├ ᴇxᴘ : ${userExp}\n` +
+          `├ ᴇɴᴇʀɢʏ : ${userEnergi}\n` +
+          `├ ᴄᴏɪɴs : ${userKoin}\n` +
+          `└ ʀᴇɢɪsᴛᴇʀ : ${registered}\n\n` +
+          `✦ ᴛᴀᴘ ᴛʜᴇ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ᴇxᴘʟᴏʀᴇ ᴛʜᴇ ᴍᴇɴᴜ.\n\n` +
+          `┌───「 ᴘᴀɴᴇʟ ʜᴏsᴛɪɴɢ 」\n` +
+          `│ ɴᴇᴇᴅ ᴀ ʟᴇɢᴀʟ & ʀᴇʟɪᴀʙʟᴇ ᴘᴀɴᴇʟ?\n` +
+          `└ ${"store.roselynsound.my.id"}\n\n` +
+          `© ғᴀʟʟᴢx sᴛᴏʀᴇ`;
+
+        const requested = [
+          ["owner", "👑", "Owner Menu"], ["main", "🏠", "Main Menu"],
+          ["utility", "🔧", "Utility"], ["tools", "🛠️", "Tools"],
+          ["fun", "🎮", "Fun"], ["game", "🎯", "Game"],
+          ["newgame", "🆕", "New Game"], ["download", "📥", "Download"],
+          ["search", "🔍", "Search"], ["sticker", "🖼️", "Sticker"],
+          ["media", "🎬", "Media"], ["ai", "🤖", "AI"],
+          ["group", "👥", "Group"], ["religi", "☪️", "Religi"],
+          ["info", "ℹ️", "Info Bot"], ["cek", "📋", "Cek"],
+          ["user", "👤", "User"], ["canvas", "🎨", "Canvas"],
+          ["random", "🎲", "Random"], ["ephoto", "✨", "Ephoto"],
+          ["jpm", "📢", "JPM"], ["asupan", "🍑", "Asupan"],
+          ["maker", "🧰", "Maker"], ["clan", "⚔️", "Clan"],
+          ["convert", "🔄", "Convert Song"], ["downloader", "⬇️", "Downloader"],
+          ["berita", "📰", "Berita"], ["islamic", "🕌", "Islamic"],
+          ["rpg", "🗡️", "RPG"], ["test", "🧪", "Test"],
+          ["nsfw", "🔞", "NSFW"], ["linode", "☁️", "Linode"],
+          ["primbon", "🔮", "Primbon"], ["cecan", "💃", "Cecan"],
+          ["stalker", "🕵️", "Stalker"], ["tts", "🗣️", "TTS"],
+          ["vps", "🌊", "VPS"],
+        ];
+
+        const rows = [];
+        for (const [key, emoji, label] of requested) {
+          if (key === "owner" && !m.isOwner) continue;
+          if (key === "newgame") {
+            rows.push({ title: `${emoji} 𝗡𝗲𝘄 𝗚𝗮𝗺𝗲`, description: "Chess • Dino • MBIM • Plane • TTC", id: `${prefix}gamenew` });
+            continue;
+          }
+          if (!availableCats.has(key)) continue;
+          const count = _optionalChain([categories, 'access', _68 => _68.sorted, 'access', _69 => _69.find, 'call', _70 => _70(x => x.cat.toLowerCase() === key), 'optionalAccess', _71 => _71.cmds, 'access', _72 => _72.length]) || 0;
+          rows.push({ title: `${emoji} ${toMonoUpperBold(label)}`, description: `${count} command tersedia`, id: `${prefix}menucat ${key}` });
+        }
+
+        const sections = [];
+        for (let i = 0; i < rows.length; i += 10) {
+          sections.push({ title: `𝗠𝗘𝗡𝗨 ${Math.floor(i / 10) + 1}`, rows: rows.slice(i, i + 10) });
+        }
+        const buttons = [
+          {
+            name: "single_select",
+            buttonParamsJson: JSON.stringify({
+              title: "🍃 𝗠𝗲𝗻𝘂 𝗨𝘁𝗮𝗺𝗮",
+              sections,
+            }),
+          },
+          {
+            name: "quick_reply",
+            buttonParamsJson: JSON.stringify({
+              display_text: "🆕 𝗡𝗲𝘄 𝗚𝗮𝗺𝗲",
+              id: `${prefix}gamenew`,
+            }),
+          },
+        ];
+
+        const imagePath = _optionalChain([botConfig, 'access', _73 => _73.assets, 'optionalAccess', _74 => _74["ourin-menu-header-blue"]]) || _optionalChain([botConfig, 'access', _75 => _75.assets, 'optionalAccess', _76 => _76.ourin]);
+        if (!imagePath || !_fs2.default.existsSync(imagePath)) {
+          await m.reply(menuCaption, { mentions: [m.sender] });
+          break;
+        }
+
+        await sock.sendButton(
+          m.chat,
+          _fs2.default.readFileSync(imagePath),
+          menuCaption,
+          m,
+          {
+            buttons,
+            footer: `𝗢𝗨𝗥𝗜𝗡 𝗗𝗘𝗟𝗨𝗫𝗘 • 𝗩${botVersion}`,
+            contextInfo: { mentionedJid: [m.sender] },
+          },
+        );
+        break;
+      }
+
       case 2:
         let s = ""
         categories.sorted.map(({ cat, cmds, emoji }) => {
@@ -572,8 +747,8 @@ Tekan tombol dibawah untuk info lebih lanjut dan untuk memilih kategori
           })
           s += "╰─⬣\n\n"
         });
-        const media = await prepareWAMessageMedia({
-          image: fs.readFileSync(config.assets["ourin"])
+        const media = await _ourin.prepareWAMessageMedia.call(void 0, {
+          image: _fs2.default.readFileSync(_configjs2.default.assets["ourin"])
         }, { upload: sock.waUploadToServer })
         const readmore = String.fromCharCode(8206).repeat(4001)
         await sock.relayMessage(
@@ -590,28 +765,30 @@ Tekan tombol dibawah untuk info lebih lanjut dan untuk memilih kategori
                     imageMessage: media.imageMessage
                   },
                   body: {
-                    text: `🥞 *Hello Brother*
+  text: `✦ *ʜᴇʟʟᴏ, ${m.pushName}*
 
-Welcome to ${config.bot?.name}, Our bot will help you
+ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ ${botConfig.bot?.name}.
+ʏᴏᴜʀ ᴘᴇʀsᴏɴᴀʟ ᴡʜᴀᴛsᴀᴘᴘ ᴀssɪsᴛᴀɴᴛ.
 
-🍅 *BOT INFORMATION*
-> 🤖 *Name*: ${config.bot?.name}
-> ⚙️ *Version*: ${config.bot?.version}
-> 👨‍💻 *Developer*: ${config.bot?.developer}
-> 🧩 *Library*: \`ourin-baileys\`
+┌───「 ʙᴏᴛ ɪɴғᴏʀᴍᴀᴛɪᴏɴ 」
+├ ɴᴀᴍᴇ : ${botConfig.bot?.name}
+├ ᴠᴇʀsɪᴏɴ : ${botConfig.bot?.version}
+├ ᴅᴇᴠᴇʟᴏᴘᴇʀ : ${botConfig.bot?.developer}
+└────────────────────
 
-🍅 *USER INFORMATION*
-> 🧑 *Name*: ${m.pushName}
-> 🥐 *Role*: ${m?.isOwner ? "🔥 Owner" : m?.isPremium ? "👑 Premium" : "😊 User"}
-> 🧀 *Level*: ${user.level || 0}
-> 🍗 *Exp*: ${user.exp || 0}
-> 🥩 *Energi*: ${user.energi || 0}
-> 🎏 *Koin*: ${user.koin || 0}
-> 🍬 *Register*: ${user.isRegistered ? "Sudah" : "Belum"}
+┌───「 ᴜsᴇʀ ɪɴғᴏʀᴍᴀᴛɪᴏɴ 」
+├ ɴᴀᴍᴇ : ${m.pushName}
+├ ʀᴏʟᴇ : ${m?.isOwner ? "Owner" : m?.isPremium ? "Premium" : "User"}
+└────────────────────
 
-╭┈┈ NEED PANEL & SEWABOT? 
-│ ◈ https://fallxd-store-alpha.vercel.app
-╰┈┈┈┈┈┈┈┈
+✦ *ᴀᴠᴀɪʟᴀʙʟᴇ ғᴇᴀᴛᴜʀᴇs*
+ᴄʜᴏᴏsᴇ ᴀ ᴍᴇɴᴜ ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ sᴛᴀʀᴛᴇᴅ.
+
+┌───「 ᴘᴀɴᴇʟ ʜᴏsᴛɪɴɢ 」
+│ ɴᴇᴇᴅ ᴀ ʟᴇɢᴀʟ & ʀᴇʟɪᴀʙʟᴇ ᴘᴀɴᴇʟ?
+└ store.roselynsound.my.id
+
+© ʀᴇᴍᴀᴋᴇ ʙʏ ғᴀʟʟᴢx
 ${readmore}${s}`
                   },
                   footer: {
@@ -622,7 +799,7 @@ ${readmore}${s}`
                     fprwardingScore: 9,
                     participant: "0@s.whatsapp.net",
                     quotedMessage: {
-                      conversation: `${config.bot?.name}`
+                      conversation: `${_optionalChain([_configjs2.default, 'access', _87 => _87.bot, 'optionalAccess', _88 => _88.name])}`
                     },
                     mentionedJid: [
                       `${m.sender}`
@@ -633,7 +810,7 @@ ${readmore}${s}`
                       limited_time_offer: {
                         text: `${greeting}`,
                         url: "Hai",
-                        copy_code: "Dibuat oleh " + config.bot?.developer,
+                        copy_code: "Dibuat oleh " + _optionalChain([_configjs2.default, 'access', _89 => _89.bot, 'optionalAccess', _90 => _90.developer]),
                         expiration_time: Date.now() + 1000000,
                       },
                       bottom_sheet: {
@@ -661,8 +838,8 @@ ${readmore}${s}`
                         name: "cta_url",
                         buttonParamsJson: JSON.stringify({
                           display_text: "🍫 Owner Kami",
-                          url: `https://wa.me/${botConfig.owner?.number?.[0]}`,
-                          merchant_url: `https://wa.me/${config.owner?.number?.[0]}`,
+                          url: `https://wa.me/${_optionalChain([botConfig, 'access', _91 => _91.owner, 'optionalAccess', _92 => _92.number, 'optionalAccess', _93 => _93[0]])}`,
+                          merchant_url: `https://wa.me/${_optionalChain([_configjs2.default, 'access', _94 => _94.owner, 'optionalAccess', _95 => _95.number, 'optionalAccess', _96 => _96[0]])}`,
                         })
                       },
                       {
@@ -703,38 +880,33 @@ ${readmore}${s}`
               },
             ],
             locationMessage: {
-              jpegThumbnail: await sharp(fs.readFileSync(config.assets["ourin"])).resize(300, 170).toBuffer(),
-              name: config.bot.name,
-              address: `Versi saat ini: ${config.bot.version}`
+              jpegThumbnail: await _sharp3.default.call(void 0, _fs2.default.readFileSync(_configjs2.default.assets["ourin"])).resize(300, 170).toBuffer(),
+              name: _configjs2.default.bot.name,
+              address: `Versi saat ini: ${_configjs2.default.bot.version}`
             },
-            contentText: `🥞 *Hello Brother*
+            contentText: `✦ *ʜᴇʟʟᴏ, ${m.pushName}*
 
-Welcome to ${config.bot?.name}, Our bot will help you
+ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ ${_configjs2.default.bot?.name}.
 
-🍅 *BOT INFORMATION*
-> 🤖 *Name*: ${config.bot?.name}
-> ⚙️ *Version*: ${config.bot?.version}
-> 👨‍💻 *Developer*: ${config.bot?.developer}
-> 🧩 *Library*: \`ourin-baileys\`
+┌───「 ʙᴏᴛ ɪɴғᴏʀᴍᴀᴛɪᴏɴ 」
+├ ɴᴀᴍᴇ : ${_configjs2.default.bot?.name}
+├ ᴠᴇʀsɪᴏɴ : ${_configjs2.default.bot?.version}
+├ ᴅᴇᴠᴇʟᴏᴘᴇʀ : ${_configjs2.default.bot?.developer}
+├ sᴛᴀᴛᴜs : ${m?.isOwner ? "Owner" : m?.isPremium ? "Premium" : "User"}
+└────────────────────
 
-╭┈┈ NEED PANEL & SEWABOT? 
-│ ◈ https://fallxd-store-alpha.vercel.app
-╰┈┈┈┈┈┈┈┈
+✦ *ᴀᴠᴀɪʟᴀʙʟᴇ ғᴇᴀᴛᴜʀᴇs*
+ᴄʜᴏᴏsᴇ ᴀ ᴍᴇɴᴜ ʙᴇʟᴏᴡ ᴛᴏ ɢᴇᴛ sᴛᴀʀᴛᴇᴅ.
 
-🍅 *USER INFORMATION*
-> 🧑 *Name*: ${m.pushName}
-> 🥐 *Role*: ${m?.isOwner ? "🔥 Owner" : m?.isPremium ? "👑 Premium" : "😊 User"}
-> 🧀 *Level*: ${user.level || 0}
-> 🍗 *Exp*: ${user.exp || 0}
-> 🥩 *Energi*: ${user.energi || 0}
-> 🎏 *Koin*: ${user.koin || 0}
-> 🍬 *Register*: ${user.isRegistered ? "Sudah" : "Belum"}`,
+┌───「 ᴘᴀɴᴇʟ ʜᴏsᴛɪɴɢ 」
+│ ɴᴇᴇᴅ ᴀ ʟᴇɢᴀʟ & ʀᴇʟɪᴀʙʟᴇ ᴘᴀɴᴇʟ?
+└ store.roselynsound.my.id`,
             footerText: '🍔 Silahkan pilih dari salah satu tombol di bawah',
             headerType: 6,
           },
         };
 
-        const msg = generateWAMessageFromContent(m.chat, content, {
+        const msg = _ourin.generateWAMessageFromContent.call(void 0, m.chat, content, {
           userJid: sock.user.jid,
         });
 
@@ -744,7 +916,7 @@ Welcome to ${config.bot?.name}, Our bot will help you
         break
 
       case 4: {
-        const thumbnail = await sharp(fs.readFileSync(config.assets["ourin"])).resize(300, 300).toBuffer()
+        const thumbnail = await _sharp3.default.call(void 0, _fs2.default.readFileSync(_configjs2.default.assets["ourin"])).resize(300, 300).toBuffer()
         const qvideo = {
           key: {
             fromMe: false,
@@ -752,7 +924,7 @@ Welcome to ${config.bot?.name}, Our bot will help you
           },
           message: {
             videoMessage: {
-              caption: config.bot.name,
+              caption: _configjs2.default.bot.name,
               seconds: 999999999,
               mimetype: "video/mp4",
               jpegThumbnail: thumbnail,
@@ -760,8 +932,8 @@ Welcome to ${config.bot?.name}, Our bot will help you
             }
           }
         }
-        const media4 = await prepareWAMessageMedia({
-          video: fs.readFileSync(config.assets["ourin-mp4"]),
+        const media4 = await _ourin.prepareWAMessageMedia.call(void 0, {
+          video: _fs2.default.readFileSync(_configjs2.default.assets["ourin-mp4"]),
           gifPlayback: true
         }, { upload: sock.waUploadToServer });
         let singlePush = categories.sorted.map(cat => {
@@ -772,7 +944,7 @@ Welcome to ${config.bot?.name}, Our bot will help you
               sections: [
                 {
                   title: "Please select the command",
-                  highlight_label: config.bot.name,
+                  highlight_label: _configjs2.default.bot.name,
                   rows: cat.cmds.map((cmd, i) => {
                     return {
                       title: (i + 1).toString() + " " + cmd,
@@ -786,7 +958,7 @@ Welcome to ${config.bot?.name}, Our bot will help you
             })
           }
         })
-        const msg4 = generateWAMessageFromContent(m.chat, {
+        const msg4 = _ourin.generateWAMessageFromContent.call(void 0, m.chat, {
           viewOnceMessage: {
             message: {
               messageContextInfo: {},
@@ -801,21 +973,25 @@ Welcome to ${config.bot?.name}, Our bot will help you
                   text: `Please select the button in below`
                 },
                 body: {
-                  text: `*${greeting} ${m.pushName}*, 𝘔𝘺 𝘯𝘢𝘮𝘦 𝘪𝘴 ${config.bot.name}.
+                  text: `*${greeting} ${m.pushName}*, ᴍʏ ɴᴀᴍᴇ ɪs ${_configjs2.default.bot.name}.
 
-  🏔 𝘐 𝘊𝘢𝘯 𝘩𝘦𝘭𝘱 𝘺𝘰𝘶 𝘸𝘪𝘵𝘩 𝘴𝘦𝘷𝘦𝘳𝘢𝘭 𝘵𝘩𝘪𝘯𝘨𝘴 𝘸𝘪𝘵𝘩𝘪𝘯 𝘞𝘩𝘢𝘵𝘴𝘈𝘱𝘱. 𝘈𝘯𝘥 𝘐 𝘢𝘮 𝘈𝘳𝘮𝘦𝘥 𝘢 *𝘑𝘢𝘷𝘢𝘴𝘤𝘳𝘪𝘱𝘵* 𝘗𝘳𝘰𝘨𝘳𝘢𝘮 𝘈𝘴𝘴𝘦𝘮𝘣𝘭𝘦𝘥 𝘣𝘺 𝘮𝘺 𝘤𝘳𝘦𝘢𝘵𝘰𝘳.
+✦ ɪ ᴄᴀɴ ʜᴇʟᴘ ʏᴏᴜ ᴡɪᴛʜ ᴠᴀʀɪᴏᴜs ᴛᴀsᴋs ᴡɪᴛʜɪɴ ᴡʜᴀᴛsᴀᴘᴘ. ᴘᴏᴡᴇʀᴇᴅ ʙʏ ᴊᴀᴠᴀsᴄʀɪᴘᴛ ᴀɴᴅ ᴅᴇᴠᴇʟᴏᴘᴇᴅ ᴡɪᴛʜ ᴘʀᴇᴄɪsɪᴏɴ.
 
-\`INFORMATION BOT\`
-> 🍛 *Creator*: ${config.bot?.developer}
-> 🥞 *Name*: ${config.bot?.name}
-> 🥩 *Version*: ${config.bot?.version}
-> 🍂 *Type*: \`Plugin x Cases\`
-> 🦴 *Mode*: *${config.mode === 'public' ? '🍕 Unlock for everyone' : '🥖 Only for Owner'}*
+┌───「 ʙᴏᴛ ɪɴғᴏʀᴍᴀᴛɪᴏɴ 」
+├ ᴄʀᴇᴀᴛᴏʀ : ${_configjs2.default.bot?.developer}
+├ ɴᴀᴍᴇ : ${_configjs2.default.bot?.name}
+├ ᴠᴇʀsɪᴏɴ : ${_configjs2.default.bot?.version}
+├ ᴛʏᴘᴇ : Plugin x Cases
+├ ᴍᴏᴅᴇ : ${_configjs2.default.mode === 'public' ? 'Public' : 'Private'}
+└────────────────────
 
-╭┈┈ NEED PANEL & SEWABOT? 
-│ ◈ https://fallxd-store-alpha.vercel.app
-╰┈┈┈┈┈┈┈┈
-Enjoy your use brother.`
+✦ ᴇɴᴊᴏʏ ʏᴏᴜʀ ᴇxᴘᴇʀɪᴇɴᴄᴇ.
+
+┌───「 ᴘᴀɴᴇʟ ʜᴏsᴛɪɴɢ 」
+│ ɴᴇᴇᴅ ᴀ ʟᴇɢᴀʟ & ʀᴇʟɪᴀʙʟᴇ ᴘᴀɴᴇʟ?
+└ store.roselynsound.my.id
+
+© ʀᴇᴍᴀᴋᴇ ʙʏ ғᴀʟʟᴢx`
                 },
                 contextInfo: {
                   mentionedJid: [m.sender],
@@ -848,8 +1024,8 @@ Enjoy your use brother.`
                       name: "cta_url",
                       buttonParamsJson: JSON.stringify({
                         display_text: "🧀 Visit My Creator",
-                        url: `https://wa.me/${botConfig.owner?.number?.[0]}`,
-                        merchant_url: `https://wa.me/${config.owner?.number?.[0]}`,
+                        url: `https://wa.me/${_optionalChain([botConfig, 'access', _113 => _113.owner, 'optionalAccess', _114 => _114.number, 'optionalAccess', _115 => _115[0]])}`,
+                        merchant_url: `https://wa.me/${_optionalChain([_configjs2.default, 'access', _116 => _116.owner, 'optionalAccess', _117 => _117.number, 'optionalAccess', _118 => _118[0]])}`,
                       })
                     },
                     ...singlePush
@@ -895,14 +1071,14 @@ Enjoy your use brother.`
 
         async function weatherMenu(city = "Jakarta") {
           try {
-            const geo = await axios.get(
+            const geo = await _axios2.default.get(
               `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`
             )
 
-            const loc = geo.data.results?.[0]
+            const loc = _optionalChain([geo, 'access', _119 => _119.data, 'access', _120 => _120.results, 'optionalAccess', _121 => _121[0]])
             if (!loc) return "Cuaca tidak tersedia"
 
-            const res = await axios.get(
+            const res = await _axios2.default.get(
               `https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,weather_code`
             )
 
@@ -910,11 +1086,11 @@ Enjoy your use brother.`
             const kondisi = weatherCode[current.weather_code] || "🌍 Tidak diketahui"
 
             return `${kondisi} | 🌡️ ${Math.round(current.temperature_2m)}°C\n📍 ${loc.name}`
-          } catch {
+          } catch (e2) {
             return "Cuaca tidak tersedia"
           }
         }
-        const thumbnail = await sharp(fs.readFileSync(config.assets["ourin"])).resize(300, 300).toBuffer()
+        const thumbnail = await _sharp3.default.call(void 0, _fs2.default.readFileSync(_configjs2.default.assets["ourin"])).resize(300, 300).toBuffer()
         const qOrder = {
           key: {
             fromMe: false,
@@ -930,11 +1106,11 @@ Enjoy your use brother.`
             }
           }
         }
-        const media4 = await prepareWAMessageMedia({
-          video: fs.readFileSync(config.assets["ourin-mp4"]),
+        const media4 = await _ourin.prepareWAMessageMedia.call(void 0, {
+          video: _fs2.default.readFileSync(_configjs2.default.assets["ourin-mp4"]),
           gifPlayback: true
         }, { upload: sock.waUploadToServer });
-        const msg4 = generateWAMessageFromContent(m.chat, {
+        const msg4 = _ourin.generateWAMessageFromContent.call(void 0, m.chat, {
           viewOnceMessage: {
             message: {
               messageContextInfo: {},
@@ -949,23 +1125,31 @@ Enjoy your use brother.`
                   text: `Please select the button in below`
                 },
                 body: {
-                  text: `🍟 Hai *${m.pushName}* 
-                  
-_i am an automated system (WhatsApp bot) that can help to do something search and get data / information only through WhatsApp._
+                  text: `✦ ʜᴇʟʟᴏ, *${m.pushName}*
 
-*\`乂 I N F O - B O T\`*
-┌ ◦ Name : ${config.bot.name}
-│ ◦ Author : @${config.bot.developer}
-│ ◦ Type Script : Case x Plugins
-│ ◦ Uptime : ${runtime(process.uptime())}
-└ ◦ Versi : ${config.bot.version}
+ɪ ᴀᴍ ${_configjs2.default.bot.name}, ᴀɴ ᴀᴜᴛᴏᴍᴀᴛᴇᴅ ᴡʜᴀᴛsᴀᴘᴘ ᴀssɪsᴛᴀɴᴛ ᴅᴇsɪɢɴᴇᴅ ᴛᴏ ʜᴇʟᴘ ʏᴏᴜ sᴇᴀʀᴄʜ, ᴘʀᴏᴄᴇss ᴀɴᴅ ʀᴇᴛʀɪᴇᴠᴇ ɪɴғᴏʀᴍᴀᴛɪᴏɴ.
 
-*\`乂 I N F O - U S E R\`*
-┌ ◦ Nama : ${m.pushName}
-│ ◦ Status : ${m.isPremium ? "💎 Premium" : m.isOwner ? "👑 Owner" : "🏷️ Free"}
-│ ◦ Mode : ${config.mode === "pblic" ? "Bisa digunakan semua" : "Hanya Owner :b"}
-│ ◦ Nomor : @${m.sender.split("@")[0]}
-└ ◦ ${greeting}
+┌───「 ʙᴏᴛ ɪɴғᴏʀᴍᴀᴛɪᴏɴ 」
+├ ɴᴀᴍᴇ : ${_configjs2.default.bot.name}
+├ ᴀᴜᴛʜᴏʀ : @${_configjs2.default.bot.developer}
+├ sᴄʀɪᴘᴛ : Case x Plugins
+├ ᴜᴘᴛɪᴍᴇ : ${runtime(process.uptime())}
+└ ᴠᴇʀsɪᴏɴ : ${_configjs2.default.bot.version}
+
+┌───「 ᴜsᴇʀ ɪɴғᴏʀᴍᴀᴛɪᴏɴ 」
+├ ɴᴀᴍᴇ : ${m.pushName}
+├ sᴛᴀᴛᴜs : ${m.isOwner ? "Owner" : m.isPremium ? "Premium" : "Free"}
+├ ᴍᴏᴅᴇ : ${_configjs2.default.mode === "public" ? "Public" : "Private"}
+├ ɴᴜᴍʙᴇʀ : @${m.sender.split("@")[0]}
+└ ɢʀᴇᴇᴛɪɴɢ : ${greeting}
+
+✦ ᴇɴᴊᴏʏ ʏᴏᴜʀ ᴇxᴘᴇʀɪᴇɴᴄᴇ.
+
+┌───「 ᴘᴀɴᴇʟ ʜᴏsᴛɪɴɢ 」
+│ ɴᴇᴇᴅ ᴀ ʟᴇɢᴀʟ & ʀᴇʟɪᴀʙʟᴇ ᴘᴀɴᴇʟ?
+└ store.roselynsound.my.id
+
+© ʀᴇᴍᴀᴋᴇ ʙʏ ғᴀʟʟᴢx
 `
                 },
                 contextInfo: {
@@ -1060,14 +1244,14 @@ _i am an automated system (WhatsApp bot) that can help to do something search an
 
         async function weatherMenu(city = "Jakarta") {
           try {
-            const geo = await axios.get(
+            const geo = await _axios2.default.get(
               `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`
             )
 
-            const loc = geo.data.results?.[0]
+            const loc = _optionalChain([geo, 'access', _122 => _122.data, 'access', _123 => _123.results, 'optionalAccess', _124 => _124[0]])
             if (!loc) return "Cuaca tidak tersedia"
 
-            const res = await axios.get(
+            const res = await _axios2.default.get(
               `https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,weather_code`
             )
 
@@ -1075,11 +1259,11 @@ _i am an automated system (WhatsApp bot) that can help to do something search an
             const kondisi = weatherCode[current.weather_code] || "🌍 Tidak diketahui"
 
             return `${kondisi} | 🌡️ ${Math.round(current.temperature_2m)}°C\n📍 ${loc.name}`
-          } catch {
+          } catch (e3) {
             return "Cuaca tidak tersedia"
           }
         }
-        const rawStats = fs.readFileSync(path.join(process.cwd(), 'database/main/stats.json'), 'utf8')
+        const rawStats = _fs2.default.readFileSync(_path2.default.join(process.cwd(), 'database/main/stats.json'), 'utf8')
         const statsData = JSON.parse(rawStats)
         const commandStats = Object.entries(statsData)
           .filter(([key]) => key.startsWith('command_'))
@@ -1098,8 +1282,8 @@ _i am an automated system (WhatsApp bot) that can help to do something search an
           topCmdText += `╭   • Belum ada command\n╰➤------------------------------\n`
         }
 
-        const thumbnail = await sharp(fs.readFileSync(config.assets["ourin"])).resize(300, 300).toBuffer()
-        const msg6 = generateWAMessageFromContent(m.chat, {
+        const thumbnail = await _sharp3.default.call(void 0, _fs2.default.readFileSync(_configjs2.default.assets["ourin"])).resize(300, 300).toBuffer()
+        const msg6 = _ourin.generateWAMessageFromContent.call(void 0, m.chat, {
           viewOnceMessage: {
             message: {
               messageContextInfo: {},
@@ -1109,7 +1293,7 @@ _i am an automated system (WhatsApp bot) that can help to do something search an
                   locationMessage: {
                     degreesLatitude: 0,
                     degreesLongitude: 0,
-                    name: config.bot?.name || "Ourin-AI",
+                    name: _optionalChain([_configjs2.default, 'access', _125 => _125.bot, 'optionalAccess', _126 => _126.name]) || "Ourin-AI",
                     address: await weatherMenu(),
                     jpegThumbnail: thumbnail
                   }
@@ -1195,19 +1379,20 @@ _i am an automated system (WhatsApp bot) that can help to do something search an
           return text.toUpperCase().split("").map(c => chars[c] || c).join("");
         };
 
-        const botName = config.bot?.name || "velyx store";
-        const botModeLower = (config.mode || "public").toLowerCase();
-        const botPrefix = config.command?.prefix || ".";
+        const botName = _optionalChain([_configjs2.default, 'access', _127 => _127.bot, 'optionalAccess', _128 => _128.name]) || "velyx store";
+        const botModeLower = (_configjs2.default.mode || "public").toLowerCase();
+        const botPrefix = _optionalChain([_configjs2.default, 'access', _129 => _129.command, 'optionalAccess', _130 => _130.prefix]) || ".";
         const runTime = runtimeStr(process.uptime());
 
         const userName = m.pushName || "User";
         const userStatus = m.isPremium ? "premium" : "free";
         const userRole = m.isOwner ? "owner" : "user";
-        const dbUser = db.getUser(m.sender);
-        const userLimit = (dbUser?.limit === Infinity || dbUser?.limit === null || dbUser?.limit === undefined) ? "unlimited" : dbUser.limit;
-let case7Text = `Hey, *${m.pushName}*! ✨
+        const dbUser = database && database.getUser ? database.getUser(m.sender) : null;
+        const userLimit = (_optionalChain([dbUser, 'optionalAccess', _131 => _131.limit]) === Infinity || _optionalChain([dbUser, 'optionalAccess', _132 => _132.limit]) === null || _optionalChain([dbUser, 'optionalAccess', _133 => _133.limit]) === undefined) ? "unlimited" : dbUser.limit;
 
-I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. Whether you need information, entertainment, or utilities, I'm always ready to help.
+        let case7Text = `Hey, *${m.pushName}*! ✨
+
+I'm ${botName}, your intelligent assistant powered by ${_optionalChain([_configjs2.default, 'access', _134 => _134.bot, 'optionalAccess', _135 => _135.developer])}. Whether you need information, entertainment, or utilities, I'm always ready to help.
 
 `
 
@@ -1223,10 +1408,7 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
         case7Text += `││  status : ${userStatus}\n`;
         case7Text += `││  role : ${userRole}\n`;
         case7Text += `││  energi : ${userLimit}\n`;
-        case7Text += `╰╯\n\n`;
-
-        case7Text += `[ 🌐 NEDD PANEL & RENAME?]\n`;
-        case7Text += `fallxd-store-alpha.vercel.app\n\n`;
+        case7Text += `╰╯\n`;
 
         const readmore = String.fromCharCode(8206).repeat(4001);
         case7Text += readmore + "";
@@ -1238,12 +1420,12 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
         case7Text += `╰╯`;
 
 
-        const { getAssetBuffer } = await import("../../src/lib/ourin-asset-manager.js");
+        const { getAssetBuffer } = await Promise.resolve().then(() => _interopRequireWildcard(require("../../src/lib/ourin-asset-manager.js")));
         const imageBuffer = await getAssetBuffer("ourin2");
-        const sharp = (await import("sharp")).default;
+        const sharp = (await Promise.resolve().then(() => _interopRequireWildcard(require("sharp")))).default;
         const stickerBuf = await sharp(imageBuffer).resize(512, 512).webp().toBuffer();
 
-        const { prepareWAMessageMedia } = await import("ourin");
+        const { prepareWAMessageMedia } = await Promise.resolve().then(() => _interopRequireWildcard(require("ourin")));
         const uploadMedia = await prepareWAMessageMedia({ image: stickerBuf }, { upload: sock.waUploadToServer });
 
         const fakeQuotedSticker = {
@@ -1260,7 +1442,7 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
           }
         };
 
-        const { generateWAMessageFromContent } = await import("ourin");
+        const { generateWAMessageFromContent } = await Promise.resolve().then(() => _interopRequireWildcard(require("ourin")));
         const menuMedia = await prepareWAMessageMedia({
           image: await getAssetBuffer("ourin")
         }, { upload: sock.waUploadToServer });
@@ -1287,7 +1469,7 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
                   }
                 },
                 body: { text: case7Text },
-                footer: { text: `Use: ${m?.prefix}menucat <category>\n\nIf you have any questions, please contact the owner.` },
+                footer: { text: `Use: ${_optionalChain([m, 'optionalAccess', _136 => _136.prefix])}menucat <category>\n\nIf you have any questions, please contact the owner.` },
                 contextInfo: {
                   mentionedJid: [m.sender],
                   isForwarded: true,
@@ -1299,8 +1481,8 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
                       name: "cta_url",
                       buttonParamsJson: JSON.stringify({
                         display_text: "🥐 Contact Owner",
-                        url: "http://wa.me/" + config.owner.number[0],
-                        merchant_url: "http://wa.me/" + config.owner.number[0]
+                        url: "http://wa.me/" + _configjs2.default.owner.number[0],
+                        merchant_url: "http://wa.me/" + _configjs2.default.owner.number[0]
                       })
                     }
                   ]
@@ -1332,10 +1514,180 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
 
         break;
       }
+      case 8: {
+        function runtimeStr(seconds) {
+          seconds = Number(seconds);
+          const d = Math.floor(seconds / (3600 * 24));
+          if (d > 0) return `${d} hari`;
+          const h = Math.floor((seconds % (3600 * 24)) / 3600);
+          if (h > 0) return `${h} jam`;
+          const m = Math.floor((seconds % 3600) / 60);
+          if (m > 0) return `${m} menit`;
+          const s = Math.floor(seconds % 60);
+          return `${s} detik`;
+        }
+
+        const toMathSansBold = (text) => {
+          const chars = {
+            A: "𝗔", B: "𝗕", C: "𝗖", D: "𝗗", E: "𝗘", F: "𝗙", G: "𝗚", H: "𝗛", I: "𝗜", J: "𝗝", K: "𝗞", L: "𝗟", M: "𝗠",
+            N: "𝗡", O: "𝗢", P: "𝗣", Q: "𝗤", R: "𝗥", S: "𝗦", T: "𝗧", U: "𝗨", V: "𝗩", W: "𝗪", X: "𝗫", Y: "𝗬", Z: "𝗭"
+          };
+          return text.toUpperCase().split("").map(c => chars[c] || c).join("");
+        };
+
+        const botName = _optionalChain([_configjs2.default, 'access', _137 => _137.bot, 'optionalAccess', _138 => _138.name]) || "velyx store";
+        const botModeLower = (_configjs2.default.mode || "public").toLowerCase();
+        const botPrefix = _optionalChain([_configjs2.default, 'access', _139 => _139.command, 'optionalAccess', _140 => _140.prefix]) || ".";
+        const runTime = runtimeStr(process.uptime());
+
+        const userName = m.pushName || "User";
+        const userStatus = m.isPremium ? "premium" : "free";
+        const userRole = m.isOwner ? "owner" : "user";
+        const dbUser = database && database.getUser ? database.getUser(m.sender) : null;
+        const userLimit = (_optionalChain([dbUser, 'optionalAccess', _141 => _141.limit]) === Infinity || _optionalChain([dbUser, 'optionalAccess', _142 => _142.limit]) === null || _optionalChain([dbUser, 'optionalAccess', _143 => _143.limit]) === undefined) ? "unlimited" : dbUser.limit;
+
+        const userLevel = _optionalChain([dbUser, 'optionalAccess', _144 => _144.level]) || 1;
+        let userRank = "🛡️ Warrior";
+        if (userLevel >= 10) userRank = "⭐ Elite";
+        if (userLevel >= 20) userRank = "🎖️ Master";
+        if (userLevel >= 40) userRank = "💪 Grandmaster";
+        if (userLevel >= 60) userRank = "💜 Epic";
+        if (userLevel >= 80) userRank = "⚔️ Legend";
+        if (userLevel >= 100) userRank = "🐉 Mythic";
+
+        const userJabatan = m.isOwner ? "[ Owner ]" : (m.isPremium ? "[ Premium ]" : "[ User ]");
+        const userKoin = _optionalChain([dbUser, 'optionalAccess', _145 => _145.koin]) || 0;
+        const userExp = _optionalChain([dbUser, 'optionalAccess', _146 => _146.exp]) || 0;
+        const hariKe = _optionalChain([dbUser, 'optionalAccess', _147 => _147.activeDays]) || 0;
+
+        let case7Text = `*YOUR STATUS*\n`;
+        case7Text += `❑ Role: ${userJabatan}\n`;
+        case7Text += `❑ Rank: ${userRank}\n`;
+        case7Text += `❑ Level: ${userLevel}\n`;
+        case7Text += `❑ Coin: ${userKoin}\n`;
+        case7Text += `❑ Exp: ${userExp}\n`;
+        case7Text += `❑ Energy: ${userLimit}\n\n`;
+        case7Text += `Hello, my friend *"${m.pushName}"*!\nHow are you today? You're feeling well, right?\n\nYou've been online for *${hariKe} days*\n\n`;
+
+        const readmore = String.fromCharCode(8206).repeat(4001);
+        case7Text += readmore + "";
+
+        const { sorted } = getSortedCategories(m, botMode);
+
+        const catMap = {
+          info: "INFO BOT",
+          jadibot: "JADI BOT",
+          economy: "EKONOMI",
+          main: "MAIN MENU",
+          owner: "OWNER MENU"
+        };
+
+        for (const cat of sorted) {
+          const catName = catMap[cat.cat.toLowerCase()] || cat.cat.toUpperCase();
+          case7Text += `*${catName}*\n`;
+          for (const cmd of cat.cmds) {
+            case7Text += `⇨ ${botPrefix}${cmd}\n`;
+          }
+          case7Text += `\n`;
+        }
+        case7Text = case7Text.trimEnd();
+
+        const { getAssetBuffer } = await Promise.resolve().then(() => _interopRequireWildcard(require("../../src/lib/ourin-asset-manager.js")));
+        const imageBuffer = await getAssetBuffer("ourin");
+        const favB = await getAssetBuffer("ourin2");
+        const sharp = (await Promise.resolve().then(() => _interopRequireWildcard(require("sharp")))).default;
+        const thumbBuf = await sharp(imageBuffer).resize(1280, 720).jpeg().toBuffer();
+        const favBuf = await sharp(favB).resize(512, 512).jpeg().toBuffer();
+
+        const { prepareWAMessageMedia, generateWAMessageFromContent } = await Promise.resolve().then(() => _interopRequireWildcard(require("ourin")));
+        const uploadMedia = await prepareWAMessageMedia({ image: thumbBuf }, { upload: sock.waUploadToServer, mediaTypeOverride: "thumbnail-link" });
+        const uploadFav = await prepareWAMessageMedia({ image: favBuf }, { upload: sock.waUploadToServer, mediaTypeOverride: "thumbnail-link" });
+
+        const randomTitles = [
+          "Keep up the great work! 🌟",
+          "Don't forget to smile today 😊",
+          "Keep smiling and stay positive! ✨",
+          "What a beautiful day to create something 💻",
+          "Thank you for using this bot 🙏",
+          "Hope you have a wonderful day! 🌸",
+          "Don't forget to take a break 🍵",
+          "Start your day with a positive mindset 😇"
+        ];
+        const randomTitle = randomTitles[Math.floor(Math.random() * randomTitles.length)];
+
+        let cuacaStr = "Cerah";
+        let suhuStr = "30°C";
+        try {
+          const { data } = await _axios2.default.get("https://wttr.in/Jakarta?format=%C|%t", { timeout: 3000 });
+          if (data) {
+            const parts = data.split('|');
+            if (parts.length === 2) {
+              cuacaStr = parts[0].trim();
+              suhuStr = parts[1].trim();
+            }
+          }
+        } catch (e) { }
+        const displayWeather = `${cuacaStr} | ${suhuStr}`;
+        const senderNum = m.sender.split('@')[0];
+
+        const msg = generateWAMessageFromContent(m.chat, {
+          extendedTextMessage: {
+            text: _configjs2.default.info.website + " " + case7Text,
+            matchedText: _configjs2.default.info.website,
+            title: randomTitle,
+            description: `Hey ${m.pushName}, My name is ${botName}!`,
+            jpegThumbnail: uploadMedia.imageMessage.jpegThumbnail || thumbBuf,
+            previewType: 1,
+            thumbnailWidth: uploadMedia.imageMessage.width || 512,
+            thumbnailHeight: uploadMedia.imageMessage.height || 512,
+            thumbnailDirectPath: uploadMedia.imageMessage.directPath,
+            thumbnailSha256: uploadMedia.imageMessage.fileSha256,
+            thumbnailEncSha256: uploadMedia.imageMessage.fileEncSha256,
+            mediaKey: uploadMedia.imageMessage.mediaKey,
+            mediaKeyTimestamp: uploadMedia.imageMessage.mediaKeyTimestamp,
+            faviconMMSMetadata: {
+              thumbnailDirectPath: uploadFav.imageMessage.directPath,
+              thumbnailSha256: uploadFav.imageMessage.fileSha256,
+              thumbnailEncSha256: uploadFav.imageMessage.fileEncSha256,
+              mediaKey: uploadFav.imageMessage.mediaKey,
+              mediaKeyTimestamp: uploadFav.imageMessage.mediaKeyTimestamp,
+              thumbnailHeight: uploadFav.imageMessage.height || 512,
+              thumbnailWidth: uploadFav.imageMessage.width || 512
+            },
+            contextInfo: {
+              mentionedJid: [m.sender],
+              isForwarded: true,
+              forwardingScore: 999,
+              forwardedNewsletterMessageInfo: {
+                newsletterJid: _configjs2.default.saluran.id,
+                newsletterName: _configjs2.default.saluran.name
+              }
+            }
+          }
+        }, {
+          quoted: {
+            key: {
+              fromMe: false,
+              participant: "0@s.whatsapp.net",
+              remoteJid: "status@broadcast"
+            },
+            message: {
+              contactMessage: {
+                displayName: displayWeather,
+                vcard: `BEGIN:VCARD\nVERSION:3.0\nFN:${displayWeather}\nTEL;type=CELL;type=VOICE;waid=${senderNum}:+${senderNum}\nEND:VCARD`
+              }
+            }
+          }
+        });
+
+        await sock.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
+        break;
+      }
+
       default:
         await m.reply(text);
     }
-    const audioEnabled = db.setting("audioMenu") !== false;
+    const audioEnabled = (database && database.setting ? database.setting("audioMenu") : true) !== false;
     if (audioEnabled) {
       const audioUrl = botConfig.assets["ourin-mp3"];
       try {
@@ -1343,23 +1695,23 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
           case 1:
             try {
               const oggPath = await (async () => {
-                const tempDir = path.join(process.cwd(), "temp");
-                if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
-                const destPath = path.join(tempDir, "menu_audio_hq_opus.ogg");
-                if (fs.existsSync(destPath)) return destPath;
-                const mp3Path = path.join(tempDir, "menu_audio.mp3");
-                const res = await axios.get(audioUrl, { responseType: "arraybuffer" });
-                fs.writeFileSync(mp3Path, Buffer.from(res.data));
-                const { spawn } = await import("child_process");
+                const tempDir = _path2.default.join(process.cwd(), "temp");
+                if (!_fs2.default.existsSync(tempDir)) _fs2.default.mkdirSync(tempDir, { recursive: true });
+                const destPath = _path2.default.join(tempDir, "menu_audio_hq_opus.ogg");
+                if (_fs2.default.existsSync(destPath)) return destPath;
+                const mp3Path = _path2.default.join(tempDir, "menu_audio.mp3");
+                const res = await _axios2.default.get(audioUrl, { responseType: "arraybuffer" });
+                _fs2.default.writeFileSync(mp3Path, Buffer.from(res.data));
+                const { spawn } = await Promise.resolve().then(() => _interopRequireWildcard(require("child_process")));
                 return new Promise((resolve, reject) => {
                   const ffmpeg = spawn("ffmpeg", ["-y", "-i", mp3Path, "-c:a", "libopus", "-b:a", "256k", "-vbr", "on", "-compression_level", "10", "-ac", "2", "-ar", "48000", destPath]);
                   ffmpeg.on("close", (code) => {
-                    if (fs.existsSync(mp3Path)) fs.unlinkSync(mp3Path);
+                    if (_fs2.default.existsSync(mp3Path)) _fs2.default.unlinkSync(mp3Path);
                     if (code === 0) resolve(destPath);
                     else reject(new Error("FFmpeg error"));
                   });
                   ffmpeg.on("error", (err) => {
-                    if (fs.existsSync(mp3Path)) fs.unlinkSync(mp3Path);
+                    if (_fs2.default.existsSync(mp3Path)) _fs2.default.unlinkSync(mp3Path);
                     reject(err);
                   });
                 });
@@ -1382,29 +1734,29 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
               key: { participant: "0@s.whatsapp.net" },
               message: {
                 pollCreationMessage: {
-                  name: config.bot.name
+                  name: _configjs2.default.bot.name
                 }
               }
             };
             try {
               const oggPath = await (async () => {
-                const tempDir = path.join(process.cwd(), "temp");
-                if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
-                const destPath = path.join(tempDir, "menu_audio_hq_opus.ogg");
-                if (fs.existsSync(destPath)) return destPath;
-                const mp3Path = path.join(tempDir, "menu_audio.mp3");
-                const res = await axios.get(audioUrl, { responseType: "arraybuffer" });
-                fs.writeFileSync(mp3Path, Buffer.from(res.data));
-                const { spawn } = await import("child_process");
+                const tempDir = _path2.default.join(process.cwd(), "temp");
+                if (!_fs2.default.existsSync(tempDir)) _fs2.default.mkdirSync(tempDir, { recursive: true });
+                const destPath = _path2.default.join(tempDir, "menu_audio_hq_opus.ogg");
+                if (_fs2.default.existsSync(destPath)) return destPath;
+                const mp3Path = _path2.default.join(tempDir, "menu_audio.mp3");
+                const res = await _axios2.default.get(audioUrl, { responseType: "arraybuffer" });
+                _fs2.default.writeFileSync(mp3Path, Buffer.from(res.data));
+                const { spawn } = await Promise.resolve().then(() => _interopRequireWildcard(require("child_process")));
                 return new Promise((resolve, reject) => {
                   const ffmpeg = spawn("ffmpeg", ["-y", "-i", mp3Path, "-c:a", "libopus", "-b:a", "256k", "-vbr", "on", "-compression_level", "10", "-ac", "2", "-ar", "48000", destPath]);
                   ffmpeg.on("close", (code) => {
-                    if (fs.existsSync(mp3Path)) fs.unlinkSync(mp3Path);
+                    if (_fs2.default.existsSync(mp3Path)) _fs2.default.unlinkSync(mp3Path);
                     if (code === 0) resolve(destPath);
                     else reject(new Error("FFmpeg error"));
                   });
                   ffmpeg.on("error", (err) => {
-                    if (fs.existsSync(mp3Path)) fs.unlinkSync(mp3Path);
+                    if (_fs2.default.existsSync(mp3Path)) _fs2.default.unlinkSync(mp3Path);
                     reject(err);
                   });
                 });
@@ -1416,7 +1768,7 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
               }, { quoted: qpoll });
             } catch (err) {
               await sock.sendMessage(m.chat, {
-                audio: fs.readFileSync(config.assets["ourin-mp3"]),
+                audio: _fs2.default.readFileSync(_configjs2.default.assets["ourin-mp3"]),
                 mimetype: "audio/mpeg",
                 ptt: false,
               }, { quoted: qpoll });
@@ -1434,7 +1786,7 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
               }
             };
             await sock.sendMessage(m.chat, {
-              audio: fs.readFileSync(config.assets["ourin-mp3"]),
+              audio: _fs2.default.readFileSync(_configjs2.default.assets["ourin-mp3"]),
               mimetype: "audio/mpeg",
               ptt: false,
             }, { quoted: qtext });
@@ -1453,11 +1805,11 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
             };
             try {
               const oggPath = await (async () => {
-                const tempDir = path.join(process.cwd(), "temp");
-                if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
-                const destPath = path.join(tempDir, "menu_audio_hq_opus.ogg");
-                if (fs.existsSync(destPath)) return destPath;
-                const { spawn } = await import("child_process");
+                const tempDir = _path2.default.join(process.cwd(), "temp");
+                if (!_fs2.default.existsSync(tempDir)) _fs2.default.mkdirSync(tempDir, { recursive: true });
+                const destPath = _path2.default.join(tempDir, "menu_audio_hq_opus.ogg");
+                if (_fs2.default.existsSync(destPath)) return destPath;
+                const { spawn } = await Promise.resolve().then(() => _interopRequireWildcard(require("child_process")));
                 return new Promise((resolve, reject) => {
                   const ffmpeg = spawn("ffmpeg", ["-y", "-i", audioUrl, "-c:a", "libopus", "-b:a", "256k", "-vbr", "on", "-compression_level", "10", "-ac", "2", "-ar", "48000", destPath]);
                   ffmpeg.on("close", (code) => {
@@ -1501,7 +1853,7 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
                   itemCount: totalCmds,
                   status: "INQUIRY",
                   surface: "CATALOG",
-                  message: `★ ${config.bot.name}`,
+                  message: `★ ${_configjs2.default.bot.name}`,
                   orderTitle: `📋 ${totalCmds} Commands`,
                   sellerJid: botConfig.botNumber
                     ? `${botConfig.botNumber}@s.whatsapp.net`
@@ -1525,7 +1877,7 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
               await sock.sendMessage(
                 m.chat,
                 {
-                  audio: fs.readFileSync(config.assets["ourin-mp3"]),
+                  audio: _fs2.default.readFileSync(_configjs2.default.assets["ourin-mp3"]),
                   mimetype: "audio/mpeg",
                 },
                 { quoted: ftroliQuoted },
@@ -1534,7 +1886,7 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
               await sock.sendMessage(
                 m.chat,
                 {
-                  audio: fs.readFileSync(config.assets["ourin-mp3"]),
+                  audio: _fs2.default.readFileSync(_configjs2.default.assets["ourin-mp3"]),
                   mimetype: "audio/mpeg",
                   contextInfo: getContextInfo(botConfig, m, thumbBuffer),
                 },
@@ -1552,7 +1904,12 @@ I'm ${botName}, your intelligent assistant powered by ${config.bot?.developer}. 
     console.error("[Menu] Error on command execution:", error.message);
   }
 }
-export default {
+exports. default = {
   config: pluginConfig,
   handler,
 };
+
+if (exports.default && typeof exports.default === 'object') {
+  module.exports = exports.default;
+  module.exports.default = exports.default;
+}

@@ -1,7 +1,7 @@
-import fs from "fs";
-import path from "path";
-import { unloadPlugin } from "../../src/lib/ourin-plugins.js";
-import te from "../../src/lib/ourin-error.js";
+"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
+var _path = require('path'); var _path2 = _interopRequireDefault(_path);
+var _ourinpluginsjs = require('../../src/lib/ourin-plugins.js');
+var _ourinerrorjs = require('../../src/lib/ourin-error.js'); var _ourinerrorjs2 = _interopRequireDefault(_ourinerrorjs);
 
 const pluginConfig = {
   name: "delplugin",
@@ -20,19 +20,19 @@ const pluginConfig = {
 };
 
 function findPluginFile(pluginsDir, name) {
-  const folders = fs
+  const folders = _fs2.default
     .readdirSync(pluginsDir, { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => d.name);
 
   for (const folder of folders) {
-    const folderPath = path.join(pluginsDir, folder);
-    const files = fs.readdirSync(folderPath).filter((f) => f.endsWith(".js"));
+    const folderPath = _path2.default.join(pluginsDir, folder);
+    const files = _fs2.default.readdirSync(folderPath).filter((f) => f.endsWith(".js"));
 
     for (const file of files) {
       const baseName = file.replace(".js", "");
       if (baseName.toLowerCase() === name.toLowerCase()) {
-        return { folder, file, path: path.join(folderPath, file) };
+        return { folder, file, path: _path2.default.join(folderPath, file) };
       }
     }
   }
@@ -41,49 +41,54 @@ function findPluginFile(pluginsDir, name) {
 }
 
 async function handler(m, { sock }) {
-  const name = m.fullArgs?.trim() || m.args?.[0];
+  const name = _optionalChain([m, 'access', _ => _.fullArgs, 'optionalAccess', _2 => _2.trim, 'call', _3 => _3()]) || _optionalChain([m, 'access', _4 => _4.args, 'optionalAccess', _5 => _5[0]]);
 
   if (!name) {
     return m.reply(
-      `🗑️ *DEL PLUGIN*\n\n` +
-        `Hapus plugin berdasarkan nama\n\n` +
-        `*Contoh:*\n` +
-        `\`${m.prefix}delplugin bliblidl\``,
+      `Halo *${m.pushName}*, sepertinya kamu lupa memasukkan nama plugin yang ingin dihapus.\n\n` +
+      `Silakan gunakan format perintah berikut:\n` +
+      `- .delplugin <nama plugin>\n\n` +
+      `Contoh penggunaan:\n` +
+      `- .delplugin bliblidl`
     );
   }
 
   await m.react("🕕");
 
   try {
-    const pluginsDir = path.join(process.cwd(), "plugins");
+    const pluginsDir = _path2.default.join(process.cwd(), "plugins");
     const found = findPluginFile(pluginsDir, name);
 
     if (!found) {
       await m.react("❌");
-      return m.reply(`❌ *GAGAL*\n\nPlugin \`${name}\` tidak ditemukan`);
+      return m.reply(`Maaf *${m.pushName}*, plugin dengan nama ${name} tidak dapat ditemukan.`);
     }
 
     let unloadResult = { success: false };
     try {
-      unloadResult = unloadPlugin(found.path) || { success: true };
-    } catch {}
+      unloadResult = _ourinpluginsjs.unloadPlugin.call(void 0, found.path) || { success: true };
+    } catch (e) {}
 
-    fs.unlinkSync(found.path);
+    _fs2.default.unlinkSync(found.path);
 
     await m.react("✅");
-    return m.reply(
-      `✅ *PLUGIN DIHAPUS*\n\n` +
-        `╭─〔 *DETAIL* 〕───⬣\n` +
-        `│ File: \`${found.file}\`\n` +
-        `│ Folder: \`${found.folder}\`\n` +
-        `│ Unload: ${unloadResult.success ? "✅ Sukses" : "⚠️ Pending"}\n` +
-        `╰───────⬣\n\n` +
-        `Plugin sudah dihapus dan tidak aktif!`,
-    );
+    let replyText =
+      `Proses selesai! Plugin berhasil dihapus dari sistem.\n\n` +
+      `- File: ${found.file}\n` +
+      `- Folder: ${found.folder}\n` +
+      `- Status Unload: ${unloadResult.success ? "Berhasil" : "Pending"}\n\n` +
+      `Plugin tersebut sudah dihapus dan tidak aktif lagi.`;
+
+    return m.reply(replyText);
   } catch (error) {
     await m.react("☢");
-    await m.reply(te(m.prefix, m.command, m.pushName));
+    await m.reply(_ourinerrorjs2.default.call(void 0, m.prefix, m.command, m.pushName));
   }
 }
 
-export { pluginConfig as config, handler };
+exports.config = pluginConfig; exports.handler = handler;
+
+if (exports.default && typeof exports.default === 'object') {
+  module.exports = exports.default;
+  module.exports.default = exports.default;
+}

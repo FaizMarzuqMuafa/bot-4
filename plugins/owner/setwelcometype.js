@@ -1,7 +1,7 @@
-import { getAssetBuffer } from "../../src/lib/ourin-asset-manager.js";
-import fs from "fs";
-import config from "../../config.js";
-import { getDatabase } from "../../src/lib/ourin-database.js";
+"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; }var _ourinassetmanagerjs = require('../../src/lib/ourin-asset-manager.js');
+var _fs = require('fs'); var _fs2 = _interopRequireDefault(_fs);
+var _configjs = require('../../config.js'); var _configjs2 = _interopRequireDefault(_configjs);
+var _ourindatabasejs = require('../../src/lib/ourin-database.js');
 const pluginConfig = {
   name: "setwelcometype",
   alias: ["welcometype", "welcomevariant", "welcomestyle"],
@@ -37,12 +37,13 @@ const VARIANTS = {
   5: { name: "Simple", desc: "Pesan teks simple + foto profile", emoji: "✨" },
   6: { name: "Video", desc: "Kirim video perkenalan", emoji: "🎥" },
   7: { name: "Interactive Quoted", desc: "Interactive message dengan fake quoted", emoji: "💬" },
+  8: { name: "Super Simple", desc: "Pesan teks sangat singkat tanpa hiasan", emoji: "👋" },
 };
 async function handler(m, { sock, db }) {
   const args = m.args || [];
-  const variant = args[0]?.toLowerCase();
+  const variant = _optionalChain([args, 'access', _ => _[0], 'optionalAccess', _2 => _2.toLowerCase, 'call', _3 => _3()]);
   const current = db.setting("welcomeType") || 1;
-  if (variant && /^v?[1-7]$/.test(variant)) {
+  if (variant && /^v?[1-8]$/.test(variant)) {
     const id = parseInt(variant.replace("v", ""));
     db.setting("welcomeType", id);
     await db.save();
@@ -83,13 +84,19 @@ async function handler(m, { sock, db }) {
     `- *V5 Simple* ✨ — Pesan teks sederhana disertai foto profile member yang join, tidak terlalu mencolok namun informatif\n\n` +
     `- *V6 Video* 🎥 — Mengirimkan video sambutan menarik dilengkapi caption selamat datang untuk member\n\n` +
     `- *V7 Interactive Quoted* 💬 — Mengirimkan pesan interaktif dan fake quoted dari orang yang join\n\n` +
+    `- *V8 Super Simple* 👋 — Pesan teks sangat singkat tanpa hiasan (Contoh: Hai @user, welcome to grup...)\n\n` +
     `> Pilih tipe welcome dari tombol di bawah 👇`;
   await sock.sendButton(
     m.chat,
-    getAssetBuffer("ourin"),
+    _ourinassetmanagerjs.getAssetBuffer.call(void 0, "ourin"),
     bodyText,
     m,
     { buttons },
   );
 }
-export { pluginConfig as config, handler };
+exports.config = pluginConfig; exports.handler = handler;
+
+if (exports.default && typeof exports.default === 'object') {
+  module.exports = exports.default;
+  module.exports.default = exports.default;
+}

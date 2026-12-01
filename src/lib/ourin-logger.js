@@ -1,22 +1,49 @@
-import chalk from "chalk";
-import * as timeHelper from "./ourin-time.js";
-import { getCachedJid, isLidConverted } from "./ourin-lid.js";
+"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj; } else { var newObj = {}; if (obj != null) { for (var key in obj) { if (Object.prototype.hasOwnProperty.call(obj, key)) { newObj[key] = obj[key]; } } } newObj.default = obj; return newObj; } } function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }var _chalk = require('chalk'); var _chalk2 = _interopRequireDefault(_chalk);
+var _ourintimejs = require('./ourin-time.js'); var timeHelper = _interopRequireWildcard(_ourintimejs);
+var _ourinlidjs = require('./ourin-lid.js');
 
 // Mock gradient-string if any other file imports it from here
 const gradientMock = (text) => text;
 const gradient = () => gradientMock;
 
 // 3 Main Colors
-const cGreen = chalk.greenBright;
-const cWhite = chalk.whiteBright;
-const cGray = chalk.gray;
+const cGreen = _chalk2.default.greenBright;
+const cWhite = _chalk2.default.whiteBright;
+const cGray = _chalk2.default.gray;
 
-// Helper to create linux-style brackets
 function makeTag(label, isSuccess = false, isError = false) {
-  const text = label.toUpperCase().substring(0, 4).padStart(4, " ");
-  if (isSuccess) return `${cGray("[")} ${cGreen(text)} ${cGray("]")}`;
-  if (isError) return `${cGray("[")} ${cWhite(text)} ${cGray("]")}`; // Error uses white inside brackets for visibility, or green? User said green for check/highlights, white for important text. Let's use White for error labels or Gray.
-  return `${cGray("[")} ${cWhite(text)} ${cGray("]")}`;
+  const l = label.toUpperCase().trim();
+  let icon = "•";
+  let colorFn = _chalk2.default.white;
+
+  if (isSuccess || l === "OK" || l === "DONE") {
+    icon = "✔";
+    colorFn = _chalk2.default.green;
+  } else if (isError || l === "FAIL" || l === "ERR" || l === "NO") {
+    icon = "✖";
+    colorFn = _chalk2.default.red;
+  } else if (l === "WARN" || l === "WN") {
+    icon = "⚠";
+    colorFn = _chalk2.default.yellow;
+  } else if (l === "INFO") {
+    icon = "ℹ";
+    colorFn = _chalk2.default.blue;
+  } else if (l === "BOOT") {
+    icon = "❖";
+    colorFn = _chalk2.default.magenta;
+  } else if (l === "SYS") {
+    icon = "⚙";
+    colorFn = _chalk2.default.cyan;
+  } else if (l === "WAIT") {
+    icon = "⟳";
+    colorFn = _chalk2.default.yellow;
+  } else if (l === "DBG") {
+    icon = "🐛";
+    colorFn = _chalk2.default.white;
+  }
+
+  const text = l.substring(0, 4).padEnd(4, " ");
+  return `  ${colorFn(icon)}  ${colorFn(text)}`;
 }
 
 const SYM = {
@@ -40,7 +67,7 @@ function writeLog(kind, label, detail = "") {
   const tag = tags[kind] || SYM.info;
 
   // Format: [  OK  ] Started OURIN AI
-  const msg = `${tag} ${cWhite(label)}${detail ? " " + cGray(detail) : ""}`;
+  const msg = `${tag} ${_chalk2.default.cyanBright(label)}${detail ? " " + cWhite(detail) : ""}`;
   console.log(msg);
 }
 
@@ -104,11 +131,21 @@ async function runLoader(text = "memuat", options = {}) {
 }
 
 async function playBootSequence(info = {}) {
-  const { name = "OURIN AI", version = "1.0.0", mode = "public" } = info;
+  const { name = "OURIN", version = "3.4", mode = "public" } = info;
   console.log("");
-  console.log(`${cGray("---")}`);
-  console.log(`${makeTag("BOOT", true)} ${cWhite(`Starting ${name} v${version}`)}`);
-  console.log(`${makeTag("INFO")} ${cGray(`Mode: ${mode}`)}`);
+  console.log(_chalk2.default.cyan(`
+          ██████╗ ██╗   ██╗██████╗ ██╗███╗   ██╗
+         ██╔═══██╗██║   ██║██╔══██╗██║████╗  ██║
+         ██║   ██║██║   ██║██████╔╝██║██╔██╗ ██║
+         ██║   ██║██║   ██║██╔══██╗██║██║╚██╗██║
+         ╚██████╔╝╚██████╔╝██║  ██║██║██║ ╚████║
+          ╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝
+`));
+  console.log(`         ${_chalk2.default.magenta.bold("►")} ${_chalk2.default.white("OURIN MULTI-DEVICE BOT")} ${_chalk2.default.gray(`v${version}`)}`);
+  console.log(`         ${_chalk2.default.magenta("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")}`);
+  console.log("");
+  console.log(`${makeTag("BOOT", true)} ${cWhite(`Memulai Sistem Utama...`)}`);
+  console.log(`${makeTag("INFO")} ${cWhite(`Mode: ${_chalk2.default.cyan(mode)}`)}`);
 }
 
 function getTypeTag(msgType, isNewsletter) {
@@ -148,15 +185,15 @@ function logMessage(info) {
   if (!message || message.trim() === "" || !sender) return;
 
   const num = sender.replace("@s.whatsapp.net", "");
-  let msg = message.replace(/\n/g, " ").substring(0, 100) + (message.length > 100 ? "..." : "");
+  let msg = message;
 
   msg = msg.replace(/@(\d{10,})/g, (match, num) => {
     const lidJid = num + "@lid";
-    const resolved = getCachedJid(lidJid);
-    if (resolved && !isLidConverted(resolved)) return "@" + resolved.replace(/@.+/g, "");
+    const resolved = _ourinlidjs.getCachedJid.call(void 0, lidJid);
+    if (resolved && !_ourinlidjs.isLidConverted.call(void 0, resolved)) return "@" + resolved.replace(/@.+/g, "");
     const swJid = num + "@s.whatsapp.net";
-    const resolved2 = getCachedJid(swJid);
-    if (resolved2 && !isLidConverted(resolved2)) return "@" + resolved2.replace(/@.+/g, "");
+    const resolved2 = _ourinlidjs.getCachedJid.call(void 0, swJid);
+    if (resolved2 && !_ourinlidjs.isLidConverted.call(void 0, resolved2)) return "@" + resolved2.replace(/@.+/g, "");
     return match;
   });
 
@@ -168,13 +205,41 @@ function logMessage(info) {
   const senderName = pushName || num;
 
   console.log("");
-  console.log(`  ${cGray("╭─〔")} ${cWhite("Ini pesan dari")} ${chatType === "private" ? cWhite("Private Chat") : cWhite("grup")} ${cWhite(location)} ${cGray("〕───⬣")}`);
-  console.log(`  ${cGray("│")} ${cWhite("👤 Nama:")} ${cWhite(senderName)}`);
-  console.log(`  ${cGray("│")} ${cWhite("📞 Nomor:")} ${cWhite("+" + num)}`);
-  console.log(`  ${cGray("│")} ${cWhite("📅 Waktu:")} ${cGray(date)} ${cWhite(time)}`);
-  console.log(`  ${cGray("│")} ${cWhite("💬 Tipe:")} ${cGray(`[${typeTag}]`)}`);
-  console.log(`  ${cGray("│")} ${cWhite("💬 " + msg)}`);
-  console.log(`  ${cGray("╰───────⬣")}`);
+  console.log(`  ${cWhite("╭─")} ${_chalk2.default.bgWhiteBright("Hey, ada pesan masuk nih :3")} ${cGray("•")} ${chatType === "private" ? _chalk2.default.yellow("Private") : _chalk2.default.whiteBright("Dari Grup") + " " + _chalk2.default.bgCyanBright(location)}`);
+  console.log(`  ${cWhite("│")}  👤 ${_chalk2.default.greenBright(senderName)} ${cGray(`(${num})`)}`);
+  console.log(`  ${cWhite("│")}  📱 ${_chalk2.default.yellowBright(info.device || "Unknown")} ${_chalk2.default.red(`• ${time} • ${typeTag}`)}`);
+  const maxWidth = 55;
+  const msgLines = [];
+
+  msg.split('\n').forEach(line => {
+    let currentLine = "";
+    line.split(' ').forEach(word => {
+      if ((currentLine + word).length > maxWidth) {
+        if (currentLine) {
+          msgLines.push(currentLine.trimEnd());
+          currentLine = word + " ";
+        } else {
+          const chunks = word.match(new RegExp(`.{1,${maxWidth}}`, 'g')) || [];
+          chunks.slice(0, -1).forEach(c => msgLines.push(c));
+          currentLine = (chunks[chunks.length - 1] || "") + " ";
+        }
+      } else {
+        currentLine += word + " ";
+      }
+    });
+    if (currentLine) {
+      msgLines.push(currentLine.trimEnd());
+    }
+  });
+
+  msgLines.forEach((line, index) => {
+    if (index === 0) {
+      console.log(`  ${cWhite("│")}  💬 ${_chalk2.default.whiteBright(line)}`);
+    } else {
+      console.log(`  ${cWhite("│")}     ${_chalk2.default.whiteBright(line)}`);
+    }
+  });
+  console.log(`  ${cWhite("╰─")}`);
 }
 
 function logPlugin(name, category) {
@@ -184,11 +249,11 @@ function logPlugin(name, category) {
 
 function logConnection(status, info = "") {
   if (status === "connected") {
-    console.log(`${makeTag("OK", true)} ${cWhite("Connected")} ${cGray(info ? `— ${info}` : "")}`);
+    console.log(`${makeTag("OK", true)} ${cWhite("Connected")} ${cWhite(info ? `— ${info}` : "")}`);
   } else if (status === "connecting") {
-    console.log(`${makeTag("WAIT")} ${cWhite("Connecting")} ${cGray(info ? `— ${info}` : "")}`);
+    console.log(`${makeTag("WAIT")} ${cWhite("Connecting")} ${cWhite(info ? `— ${info}` : "")}`);
   } else {
-    console.log(`${makeTag("FAIL", false, true)} ${cWhite("Disconnected")} ${cGray(info ? `— ${info}` : "")}`);
+    console.log(`${makeTag("FAIL", false, true)} ${cWhite("Disconnected")} ${cWhite(info ? `— ${info}` : "")}`);
   }
 }
 
@@ -265,25 +330,34 @@ const theme = {
   colorizeCategory: (t) => cWhite(t),
 };
 
-export {
-  c,
-  CODES,
-  logger,
-  createSpinner,
-  spinText,
-  typeLine,
-  runLoader,
-  playBootSequence,
-  logMessage,
-  logPlugin,
-  logConnection,
-  logErrorBox,
-  printBanner,
-  printStartup,
-  createBanner,
-  getTimestamp,
-  divider,
-  theme,
-  chalk,
-  gradient
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+exports.c = c; exports.CODES = CODES; exports.logger = logger; exports.createSpinner = createSpinner; exports.spinText = spinText; exports.typeLine = typeLine; exports.runLoader = runLoader; exports.playBootSequence = playBootSequence; exports.logMessage = logMessage; exports.logPlugin = logPlugin; exports.logConnection = logConnection; exports.logErrorBox = logErrorBox; exports.printBanner = printBanner; exports.printStartup = printStartup; exports.createBanner = createBanner; exports.getTimestamp = getTimestamp; exports.divider = divider; exports.theme = theme; exports.chalk = _chalk2.default; exports.gradient = gradient;
+
+if (exports.default !== undefined) {
+  if (typeof exports.default === 'object' && exports.default !== null) {
+    module.exports = Object.assign(exports.default, exports);
+  } else {
+    module.exports = exports.default;
+  }
+  module.exports.default = exports.default;
+}

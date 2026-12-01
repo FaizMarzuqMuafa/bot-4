@@ -1,4 +1,4 @@
-import { logger } from "./ourin-logger.js";
+"use strict";Object.defineProperty(exports, "__esModule", {value: true});var _ourinloggerjs = require('./ourin-logger.js');
 const RSS_LIMIT = 1024 * 1024 * 1024;
 const CHECK_INTERVAL = 5 * 60 * 1000;
 
@@ -16,24 +16,16 @@ function startMemoryMonitor() {
 
     if (global.gc) global.gc();
 
-    if (mem.rss >= RSS_LIMIT) {
-      logger.warn(
-        "memory",
-        `RSS ${formatMB(mem.rss)} exceeded ${formatMB(RSS_LIMIT)} limit, restarting`,
-      );
-      process.exit(1);
-    }
-
-    logger.system(
+    _ourinloggerjs.logger.system(
       "memory",
       `rss ${formatMB(mem.rss)} · heap ${formatMB(mem.heapUsed)}/${formatMB(mem.heapTotal)}`,
     );
   }, CHECK_INTERVAL);
 
   if (monitorTimer.unref) monitorTimer.unref();
-  logger.success(
+  _ourinloggerjs.logger.success(
     "memory",
-    `monitoring active, limit ${formatMB(RSS_LIMIT)}, check every ${CHECK_INTERVAL / 60000}m`,
+    `Pantau RAM aktif, limit ${formatMB(RSS_LIMIT)}, cek tiap ${CHECK_INTERVAL / 60000} menit`,
   );
 }
 
@@ -44,4 +36,13 @@ function stopMemoryMonitor() {
   }
 }
 
-export { startMemoryMonitor, stopMemoryMonitor };
+exports.startMemoryMonitor = startMemoryMonitor; exports.stopMemoryMonitor = stopMemoryMonitor;
+
+if (exports.default !== undefined) {
+  if (typeof exports.default === 'object' && exports.default !== null) {
+    module.exports = Object.assign(exports.default, exports);
+  } else {
+    module.exports = exports.default;
+  }
+  module.exports.default = exports.default;
+}
