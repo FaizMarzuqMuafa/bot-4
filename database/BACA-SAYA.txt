@@ -1,0 +1,22 @@
+ISI DATABASE (dibuat otomatis saat bot pertama jalan)
+
+owner/owner.json      daftar owner      ["6281234567890"]
+premium/premium.json  daftar premium    ["6281234567890"]
+banned/banned.json    daftar diblokir   ["6281234567890"]
+user/<nomor>.json     1 file per user
+group/<id>.json       1 file per grup
+setting/setting.json  pengaturan bot (mode, dll)
+stats/stats.json      statistik
+lain/                 pengingat, market, guild, dll
+
+Contoh user/6281234567890.json :
+{
+  "name": "Budi",
+  "money": 5000,
+  "xp": 100,
+  "daftar": { "umur": 18, "jk": "L", "nomor": 1, "waktu": 0 }
+}
+
+- Edit boleh saat bot jalan, dibaca ulang dalam +/- 5 detik.
+- Format harus JSON yang benar (tanda kutip dan koma). Kalau salah, bot kasih peringatan di console dan file itu tidak ditimpa.
+- Hapus file user / grup = datanya hilang.

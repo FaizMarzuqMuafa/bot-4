@@ -1,0 +1,6 @@
+Buat file <nomor>.json di folder ini. Contoh 6281234567890.json :
+{
+  "name": "Budi",
+  "money": 5000,
+  "xp": 100
+}

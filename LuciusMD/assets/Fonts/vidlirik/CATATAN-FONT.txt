@@ -1,0 +1,6 @@
+Font bawaan .vidlirik (lokal, tanpa internet)
+- DejaVu Sans Mono: lisensi Bitstream Vera / DejaVu (bebas dipakai & disebarkan).
+- Inter: SIL Open Font License 1.1.
+Ingin tampilan persis seperti aslinya (Roboto Mono)? Taruh file font di folder ini dengan nama:
+  roboto-mono-latin-400-normal.woff / -500- / -700- / roboto-mono-latin-400-italic.woff
+Bila ada, itu dipakai duluan. Kalau tidak ada, dipakai DejaVu Sans Mono.
