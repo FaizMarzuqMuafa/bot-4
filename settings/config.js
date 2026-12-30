@@ -3,9 +3,9 @@ export default {
   botName: 'Lucius MD',
   brand: 'Lucius MD · Bot Asisten Pribadi',
   prefix: ['.', '!', '/'],
-  owner: [],                               // WAJIB diisi nomor kamu, contoh ['628xxxxxxxxxx'] (tanpa + dan spasi)
-  pairingNumber: '',        // nomor bot (opsional). Kosong = ditanya pas pertama jalan
-  pairingCode: 'LUCIUSMD',  // kode pairing kustom, harus 8 karakter huruf/angka
+  owner: [6288212949095],                               // WAJIB diisi nomor kamu, contoh ['628xxxxxxxxxx'] (tanpa + dan spasi)
+  pairingNumber: '62887435190192',        // nomor bot (opsional). Kosong = ditanya pas pertama jalan
+  pairingCode: 'PAISTZYY',  // kode pairing kustom, harus 8 karakter huruf/angka
   mode: 'public',           // 'public' = semua orang, 'self' = cuma owner
   autoRead: true,          // tandai pesan command sebagai dibaca
   androidIdentity: true,    // sama seperti Mora MD
